@@ -40,6 +40,9 @@ Run OpenSpec commands from `WPF/`, where the OpenSpec root lives.
   `docs/system.md` skeleton with `FILL` holes and `docs/system-md-fill.md`; then its agent "follows docs/system-md-fill.md".
 - Its baseline specs: `pwsh scripts/New-WpfBaselineSpecs.ps1 -Path <repo>` scaffolds the change `add-baseline-specs`,
   `docs/spec-trace.md` and the agent (`docs/spec-drafting.md`, or `copilot --agent spec-drafter`); `-Check` is its gate.
+- Its characterization tests (any WPF repo with OpenSpec specs): `pwsh scripts/New-WpfCharacterizationTests.ps1 -Path <repo>
+  [-AppProject <csproj>]` scaffolds `<App>.Tests` (harness, coverage gate, one skipped test per scenario, matrix) and the
+  agent (`docs/characterization-testing.md`, or `copilot --agent test-writer`); `-Check` is its gate.
 - Coverage: `dotnet test WPF/ExpenseItDemo.Tests -s WPF/ExpenseItDemo.Tests/coverage.runsettings`
   writes Cobertura XML to `TestResults/`. Every run also writes `scenario-coverage-report.md` next to the test DLL.
 - Tooling: `dotnet` may not be on the Git Bash PATH. Use `"/c/Program Files/dotnet/dotnet.exe"`.
