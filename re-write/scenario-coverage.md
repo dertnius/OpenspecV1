@@ -27,6 +27,12 @@ The WPF counterpart is `WPF/ExpenseItDemo.Tests/scenario-coverage.md`, where web
 | application-shell | Exit the application | wpf-only | The web app has no Exit (see "No Exit in the web app"). |
 | application-shell | No Exit in the web app | automated: e2e | |
 | application-shell | Show the About box | automated: e2e | |
+| employee-directory | Directory contents | automated: e2e | |
+| employee-directory | Filter by CSG | automated: e2e | |
+| employee-directory | Filter by Vendor | automated: e2e | |
+| employee-directory | Initial filter | automated: e2e | |
+| employee-directory | Arrow keys change the filter | automated: e2e | |
+| employee-directory | Select an employee | automated: unit | |
 | employee-profile | Initial profile values | automated: e2e | |
 | employee-profile | Valid email updates the report | automated: unit | |
 | employee-profile | Invalid email is not committed | automated: unit | |

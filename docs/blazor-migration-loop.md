@@ -4,6 +4,7 @@ How to migrate one WPF capability to the Blazor web app in `re-write/`, end to e
 loop unattended until every capability is migrated. It refines stations 4 and 5 of
 `docs/wpf-to-blazor-sequence.html` with the test gates, evidence, and PR flow that the first three changes
 (`add-blazor-web-shell`, `migrate-employee-profile-to-blazor-web`, `migrate-employee-directory-to-blazor-web`) proved.
+Tools, time and cost of that first run: `docs/blazor-migration-run-report.md`.
 
 ## Goal
 
@@ -59,9 +60,11 @@ Run from the repo root, with `dotnet` = `"/c/Program Files/dotnet/dotnet.exe"` i
 (cd WPF && openspec validate <change> --strict && openspec validate --specs --strict)
 dotnet build WPF/ExpenseItDemo/ExpenseItDemo.csproj -warnaserror
 dotnet test WPF/ExpenseItDemo.Tests
-dotnet build re-write/ExpenseIt.Web.slnx -warnaserror
-EVIDENCE_DIR=re-write/evidence/<change> dotnet test re-write/ExpenseIt.Web.slnx
+dotnet build re-write/ExpenseIt.Web.slnx -c Release -warnaserror
+EVIDENCE_DIR=re-write/evidence/<change> dotnet test re-write/ExpenseIt.Web.slnx -c Release --no-build
 ```
+
+Release keeps the gates independent of a locally running Debug app (see "Lessons").
 
 ### Stop conditions
 
@@ -88,6 +91,25 @@ Remaining, in dependency order:
 | 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels |
 | 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. Needs a decision before the delta |
 | 9 | (decision) | `edit-box-control` | Unused. Ask whether to drop it (REMOVED delta) or port it |
+
+## Lessons from the first three changes
+
+Each of these cost a retry in the first run. An unattended loop must handle them up front.
+
+| Trap | Rule |
+|---|---|
+| `git add -A` swept in editor files (`re-write/.vscode/`) and `WPF/EditBoxControlLibrary/Properties/Resources.Designer.cs`, which the WPF build regenerates | Stage explicit paths only. Before committing, run `git checkout -- WPF/EditBoxControlLibrary/Properties/Resources.Designer.cs` if it shows as modified |
+| A developer running the app (`dotnet run`) locks `bin/Debug` and the build fails | Build and test the web app with `-c Release`. The e2e fixture starts the build of the same configuration |
+| A relative `EVIDENCE_DIR` resolved against the test host's folder | The harness resolves it against the repo root. Pass `re-write/evidence/<change>` |
+| bUnit failed to dispose MudBlazor services (async only) | Hold a `BunitContext` in the test class and dispose it in `IAsyncLifetime.DisposeAsync` |
+| `MudTooltip` has no `role="tooltip"`, and several tooltips exist per page | Locate `.mud-tooltip.mud-popover-open` |
+| `MudMenu` doesn't close on Escape | Close it with a click outside the menu |
+| A `MudMenuItem` whose `OnClick` awaits a dialog keeps its menu open behind the dialog | Start the dialog without awaiting it |
+| MudBlazor writes every bound value, even an invalid one | Buffer the text in the component and commit to the model only when the rule passes |
+| An invalid field: MudBlazor marks several elements with `mud-input-error` | Assert `aria-invalid="true"` on the input and an empty `.mud-input-helper-text` |
+| Blazor Server: a test can read a value before the server processed it | Prove the round trip first: an invalid value turns the field red, the valid value clears it |
+| Full-page screenshots resize the page and hide hover tooltips | Viewport screenshots with animations disabled (done in `Evidence`) |
+| A capability whose requirements already hold in a browser | No delta: set `skip_specs: true` and say why in the proposal. Prove it with e2e tests |
 
 ## Running it unattended
 
