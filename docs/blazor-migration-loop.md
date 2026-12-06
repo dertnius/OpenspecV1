@@ -85,12 +85,12 @@ Remaining, in dependency order:
 
 | Order | Change | Capabilities | Notes |
 |---|---|---|---|
-| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile | Creates the Create Expense Report dialog and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Cost uses `NumberRule` without a length. Decides the web shortcut (Ctrl+Shift+C opens DevTools in Chrome and Edge) |
+| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile | Creates the Create Expense Report dialog and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Cost uses `NumberRule` without a length. Web shortcut: the user asked for Ctrl+N, but Chrome and Edge reserve it (new window) and pages can't intercept it; Ctrl+Shift+C opens DevTools. Proposed instead: a command bar like VS Code's, opened with Ctrl+K, with Create Expense Report as a command. Confirm with the user before writing the delta |
 | 5 | `migrate-expense-totals-to-blazor-web` | `expense-totals` | Keep the stale-total gap |
 | 6 | `migrate-expense-report-submission-to-blazor-web` | `expense-report-submission` | OK and Cancel. Cancel doesn't roll back (gap) |
 | 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels |
 | 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. Needs a decision before the delta |
-| 9 | (decision) | `edit-box-control` | Unused. Ask whether to drop it (REMOVED delta) or port it |
+| - | `remove-edit-box-control` ([#4](https://github.com/dertnius/OpenspecV1/pull/4)) | `edit-box-control` | Decided 2026-12-06: removed, not migrated. The library was unused. Nothing left to migrate |
 
 ## Lessons from the first three changes
 
