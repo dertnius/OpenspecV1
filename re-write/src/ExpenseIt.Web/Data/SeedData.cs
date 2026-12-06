@@ -14,6 +14,19 @@ public static class SeedData
         new("5062", "Research and Development"),
     ];
 
+    /// <summary>The employee types of the directory filter, in order.</summary>
+    public static IReadOnlyList<string> EmployeeTypes { get; } = ["FTE", "CSG", "Vendor"];
+
+    /// <summary>The employee directory, in order.</summary>
+    public static IReadOnlyList<Employee> Employees { get; } =
+    [
+        new("Terry Adams", "FTE", "1"),
+        new("Claire O'Donnell", "FTE", "12345"),
+        new("Palle Peterson", "FTE", "5678"),
+        new("Amy E. Alberts", "CSG", "99222"),
+        new("Stefan Hesse", "Vendor", "-"),
+    ];
+
     /// <summary>A new report with the seed profile and the five seed line items.</summary>
     public static ExpenseReport CreateReport()
     {

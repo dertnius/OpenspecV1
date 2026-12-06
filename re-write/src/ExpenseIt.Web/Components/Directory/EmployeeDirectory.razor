@@ -1,0 +1,45 @@
+@using ExpenseIt.Web.Data
+
+@* The employee directory (employee-directory spec): a type filter and the employees of that type. The radio group
+   renders native radios with one name, so arrow keys move focus and check the type they land on, like the desktop's
+   "filter follows keyboard focus". The selected employee stays in this component and never reaches the report
+   (gap 4 in WPF/system.md, carried over). *@
+
+<MudText Typo="Typo.subtitle1" id="employees-label">Employees</MudText>
+<MudRadioGroup T="string" Value="_type" ValueChanged="OnTypeChanged" Name="employee-type"
+               aria-labelledby="employees-label">
+    @foreach (var type in SeedData.EmployeeTypes)
+    {
+        <MudTooltip Text="@($"{type} employee type")">
+            <MudRadio T="string" Value="type" Color="Color.Primary">@type</MudRadio>
+        </MudTooltip>
+    }
+</MudRadioGroup>
+
+<MudTooltip Text="Choose employee name." RootClass="d-block">
+    <MudPaper Outlined="true" Class="mt-2" Style="min-height: 9rem">
+        <MudList T="Employee" @bind-SelectedValue="_selected" SelectionMode="SelectionMode.SingleSelection"
+                 Dense="true" aria-label="Employee Name" data-testid="employee-list">
+            @foreach (var employee in _employees)
+            {
+                <MudListItem T="Employee" Value="employee" Text="@employee.Name" />
+            }
+        </MudList>
+    </MudPaper>
+</MudTooltip>
+
+@code {
+    private string _type = SeedData.EmployeeTypes[0];
+    private IReadOnlyList<Employee> _employees = Filter(SeedData.EmployeeTypes[0]);
+    private Employee? _selected;
+
+    private void OnTypeChanged(string type)
+    {
+        _type = type;
+        _employees = Filter(type);
+        _selected = null;
+    }
+
+    private static IReadOnlyList<Employee> Filter(string type) =>
+        SeedData.Employees.Where(e => e.Type == type).ToList();
+}

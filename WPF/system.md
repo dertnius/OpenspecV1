@@ -197,6 +197,10 @@ These are places where it is unclear what the system *should* do. Per AGENTS.md,
 - [x] Characterization tests in `ExpenseItDemo.Tests` (change `add-characterization-tests`), with one test per
   scenario named `"<capability> / <Scenario>"`. 64 of 80 scenarios are automated and 16 are manual; `scenario-coverage.md`
   lists each one with its reason. Tests that pin a gap carry `Gap=true`, and a fix change flips them along with the spec.
+- [x] Blazor entry screen in `re-write/` (changes `add-blazor-web-shell`, `migrate-employee-profile-to-blazor-web`,
+  `migrate-employee-directory-to-blazor-web`): `application-shell`, `employee-profile`, `input-validation` and
+  `employee-directory` are migrated, with gaps 4 and 7 carried over. `re-write/scenario-coverage.md` tracks the web
+  scenarios; `docs/blazor-migration-loop.md` describes the loop for the remaining capabilities.
 - Then open one change per gap in its own kebab-case folder, for example `fix-edit-box-template`,
   `fix-total-on-row-removal`, or `show-validation-messages`.
 - Unverified at runtime (check by running the app):

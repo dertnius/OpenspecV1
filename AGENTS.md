@@ -22,7 +22,7 @@ Run OpenSpec commands from `WPF/`, where the OpenSpec root lives.
     Walk the manual rows by hand.
   - `SpecCoverageTests` fails if a scenario in a spec, or in an open change's spec delta, has neither a test nor a row.
   - Filter: `--filter "Layer=model"`, `"Layer=window"`, `"Gap=true"`.
-- Test the Blazor app: `dotnet test re-write/ExpenseIt.Web.slnx` (build first). Same naming rule, layers `unit` (bUnit) and `e2e` (Playwright, headless Chromium against the built app).
+- Test the Blazor app: `dotnet test re-write/ExpenseIt.Web.slnx` (build first). Add `-c Release` to build and test when the app is running locally, which locks `bin/Debug`. Same naming rule, layers `unit` (bUnit) and `e2e` (Playwright, headless Chromium against the built app).
   - Install Chromium once per machine: `powershell -File re-write/tests/ExpenseIt.Web.Tests/bin/Debug/net10.0/playwright.ps1 install chromium`.
   - `re-write/scenario-coverage.md` lists every scenario of each migrated capability as automated, manual, or `wpf-only`.
   - Evidence: set `EVIDENCE_DIR=re-write/evidence/<change>` and every e2e test saves a screenshot there, plus the coverage report.
