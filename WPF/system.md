@@ -182,12 +182,21 @@ These are places where it is unclear what the system *should* do. Per AGENTS.md,
 7. **Validation messages are not visible.** A locally set `ToolTip` overrides the style trigger that would
    show the error text, so users only see a red border. The message is exposed only as automation help text.
 8. **Alt+C is used twice in the dialog** (the Cost Center label and Cancel), so it moves focus instead of cancelling.
-9. **No tests.** There is no test project, but AGENTS.md requires `dotnet test` to pass.
+9. ~~**No tests.**~~ Resolved: `ExpenseItDemo.Tests` holds characterization tests for 64 of 80 scenarios (see Next steps).
+10. **Sorting the grid re-sorts the chart.** The grid, the chart preview and chart windows share one view of
+    `LineItems`, so sorting by a column reorders the bars too. Found by the tests. The specs now describe this
+    (change `add-characterization-tests`). Whether the chart *should* keep line item order is still open.
+11. **`EditBox.IsEditing` is writable by callers.** Only the CLR setter is private. The dependency property is
+    registered as an ordinary writable property, so `SetValue(EditBox.IsEditingProperty, true)` works and skips showing
+    the editor. Found by the tests. The spec now describes this; whether to make it read-only is still open.
 
 ## Next steps
 
 - [x] Baseline specs written in `openspec/specs/<capability-id>/spec.md`. There are 10 capabilities with 54 requirements in total, reviewed against the code, describing
   current behavior as is (gaps included). They pass `openspec validate --specs --strict`.
+- [x] Characterization tests in `ExpenseItDemo.Tests` (change `add-characterization-tests`), with one test per
+  scenario named `"<capability> / <Scenario>"`. 64 of 80 scenarios are automated and 16 are manual; `scenario-coverage.md`
+  lists each one with its reason. Tests that pin a gap carry `Gap=true`, and a fix change flips them along with the spec.
 - Then open one change per gap in its own kebab-case folder, for example `fix-edit-box-template`,
   `fix-total-on-row-removal`, or `show-validation-messages`.
 - Unverified at runtime (check by running the app):

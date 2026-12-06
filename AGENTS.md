@@ -1,16 +1,90 @@
 # AGENTS.md
 
-Spec-driven development (SDD) with OpenSpec. **No spec, no code.**
+## Project
+
+ExpenseIt is a small WPF expense-report sample app (.NET 10). On the `blazor-rewrite` branch it is being rewritten into a
+Blazor web app with MudBlazor in `re-write/`.
+
+Spec-driven development with OpenSpec: **no spec, no code.** The specs in `WPF/openspec/specs/` are the contract
+for both apps. Do not change behavior a spec describes without a change that updates the spec.
+
+## Commands
+
+Run OpenSpec commands from `WPF/`, where the OpenSpec root lives.
+
+- Specs and changes: `openspec list --specs`, `openspec list`, `openspec show <id> --type spec`
+- Validate: `openspec validate <change> --strict` and `openspec validate --specs --strict`
+- Build WPF: `dotnet build WPF/ExpenseItDemo/ExpenseItDemo.csproj -warnaserror`. It needs the .NET 10 SDK and runs on Windows only.
+- Build the Blazor app: defined by the `add-blazor-web-shell` change. Until then, `re-write/` is empty.
+- Test: `dotnet test WPF/ExpenseItDemo.Tests`. These are xUnit characterization tests that run headless and show no window.
+  - Each test is named `"<capability> / <Scenario>"`. `Gap=true` marks a test that pins a known bug.
+  - `WPF/ExpenseItDemo.Tests/scenario-coverage.md` lists every scenario as automated or manual.
+    Walk the manual rows by hand.
+  - `SpecCoverageTests` fails if a scenario in a spec, or in an open change's spec delta, has neither a test nor a manual row.
+  - Filter: `--filter "Layer=model"`, `"Layer=window"`, `"Gap=true"`.
+- Coverage: `dotnet test WPF/ExpenseItDemo.Tests -s WPF/ExpenseItDemo.Tests/coverage.runsettings`
+  writes Cobertura XML to `TestResults/`. Every run also writes `scenario-coverage-report.md` next to the test DLL.
+- Tooling: `dotnet` may not be on the Git Bash PATH. Use `"/c/Program Files/dotnet/dotnet.exe"`.
+- Doc evals: `vally eval --eval-spec WPF/evals/main-window/eval.yaml --output-dir WPF/evals/results`.
+  Set `EVALUATE_USE_HOST_COPILOT_HOME=1` first. View results with `vally serve WPF/evals/results`.
+
+Before ticking a task done, run validate, build, and test.
 
 ## Workflow
-1. **Explore** – read `openspec/specs/` and open `openspec/changes/` before touching code.
-2. **Propose** – `/opsx:propose <name>` → `proposal.md`, `design.md`, `tasks.md`, spec deltas (ADDED/MODIFIED/REMOVED). Run `openspec validate <name> --strict`. Wait for human approval.
-3. **Apply** – `/opsx:apply <name>`: implement tasks in order, tick `- [x]` as you go, stay in scope.
-4. **Archive** – after merge, `/opsx:archive <name>` to fold deltas into `openspec/specs/`.
 
-## Rules
-- Requirements use SHALL/MUST, each with at least one `#### Scenario:` (GIVEN/WHEN/THEN).
-- Code and spec disagree → fix the spec first via a change, never silently.
-- Small fixes (typos, formatting, dependency bumps) skip the proposal.
-- One change = one branch = one GitLab MR; link the change folder in the MR.
-- Build and tests (`dotnet build`, `dotnet test`) pass before ticking a task done.
+1. **Explore:** read `WPF/openspec/specs/` and the open changes in `WPF/openspec/changes/` before touching code.
+2. **Propose:** run `/openspec-propose <name>` (also invoked as `/opsx:propose`).
+   It produces `proposal.md`, `design.md`, `tasks.md`, and spec deltas (ADDED/MODIFIED/REMOVED).
+   Validate with `--strict`, then wait for human approval.
+3. **Apply:** run `/openspec-apply-change <name>`. Implement the tasks in order, tick `- [x]` as you go, and stay in scope.
+4. **Archive:** after merge, run `/openspec-archive-change <name>` to fold the deltas into the specs.
+
+Migration order and per-screen loop: `docs/wpf-to-blazor-sequence.html`. Name each change `migrate-<capability>-to-blazor-web`.
+
+## Layout
+
+- `WPF/ExpenseItDemo/`: the WPF app. Its views are `MainWindow`, `CreateExpenseReportDialogBox`, and `ViewChartWindow`.
+  Its model is `ExpenseReport`, `LineItem`, and `LineItemCollection`. Its validation rules are in `Validation/`.
+- `WPF/ExpenseItDemo.Tests/`: characterization tests: `Harness/` (one STA app, `Seed.Reset()`), one class per capability.
+- `WPF/EditBoxControlLibrary/`: a referenced library that the app does not use (see the `edit-box-control` spec).
+- `WPF/openspec/`: OpenSpec root. It holds `config.yaml`, `specs/<capability>/spec.md` (10 baseline capabilities), and `changes/`.
+- `WPF/system.md`: capability overview and known gaps. Read it before the specs.
+- `WPF/evals/`: vally evals that check `system.md` against the code. `results/` is git-ignored.
+- `re-write/`: the Blazor + MudBlazor app (target).
+- `docs/`, `scripts/`, `db/`, `.devcontainer/`: process docs, helper scripts, SQL checks, and devcontainer setup.
+
+## Conventions
+
+- C# on .NET 10. WPF targets `net10.0-windows`. The Blazor UI uses **MudBlazor only**, with no other component libraries.
+- Capability IDs are kebab-case noun phrases that name behavior, not classes, for example `expense-line-items`.
+  Change names are kebab-case and start with a verb, for example `add-blazor-web-shell`.
+- Every requirement uses SHALL/MUST and has at least one `#### Scenario:` with GIVEN/WHEN/THEN.
+- Specs describe behavior only: no XAML, layout, colors, or class names.
+  When a spec carries a WPF-only detail, a migration change modifies it.
+- If code and spec disagree, fix the spec first through a change, never silently.
+- Small fixes such as typos, formatting, and dependency bumps skip the proposal.
+- Match the style of the file you are editing over any general preference.
+
+## Boundaries
+
+Always:
+- Read a file before you edit it.
+- Keep changes to what the task asks for. Mention other problems you notice instead of fixing them.
+- Use one change per branch and per GitLab MR, and link the change folder in the MR.
+
+Ask first:
+- Adding a NuGet or npm dependency, other than MudBlazor in `re-write/`.
+- Changing `WPF/openspec/config.yaml`, CI configuration, or the devcontainer setup.
+- Deleting files, or removing the unused `EditBoxControlLibrary`.
+
+Never:
+- Commit secrets. `.devcontainer/openspec-setup.env` is committed and must stay credential-free.
+- Push to `main`, force-push, or rewrite history.
+- Launch the WPF app to verify behavior. The user walks the spec scenarios by hand.
+- Edit generated files: `bin/`, `obj/`, `Properties/*.Designer.cs`.
+
+## More detail, loaded only when needed
+
+- Migration sequence and roles: `docs/wpf-to-blazor-sequence.html`
+- Capability overview, gaps, and unverified behavior: `WPF/system.md`
+- Devcontainer and OpenSpec setup: `docs/openspec-quick-setup-devcontainer.md`

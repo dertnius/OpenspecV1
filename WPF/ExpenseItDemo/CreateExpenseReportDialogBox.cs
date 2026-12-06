@@ -70,8 +70,12 @@ namespace ExpenseItDemo
                 {
                     return (DataGridCellsPresenter)childObj;
                 }
-                // Enumerate children of the child visual object.
-                return RecursiveVisualChildFinder(childObj);
+                // Enumerate children of the child visual object; keep looking in the next sibling if none matched.
+                DataGridCellsPresenter found = RecursiveVisualChildFinder(childObj);
+                if (found != null)
+                {
+                    return found;
+                }
             }
             return null;
         }
