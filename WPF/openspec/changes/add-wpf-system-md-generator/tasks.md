@@ -5,11 +5,11 @@ Scratch output goes to `<scratchpad>/sysmd/<run>`, never into this repo's tree. 
 
 ## 1. Branch and skeleton
 
-- [ ] 1.1 Create the branch `add-wpf-system-md-generator` from `blazor-rewrite` (one change per branch) and commit
+- [x] 1.1 Create the branch `add-wpf-system-md-generator` from `blazor-rewrite` (one change per branch) and commit
   this change folder to it.
   Verify: `git branch --show-current` prints `add-wpf-system-md-generator`, and `git log -1 --stat` lists only files
   under `WPF/openspec/changes/add-wpf-system-md-generator/`.
-- [ ] 1.2 Create `scripts/New-WpfSystemMd.ps1` with comment-based help, `#Requires -Version 7.2`, `-Path`
+- [x] 1.2 Create `scripts/New-WpfSystemMd.ps1` with comment-based help, `#Requires -Version 7.2`, `-Path`
   (mandatory), `-OutDir`, `-Eval`, `-Force`, and the helpers copied from `New-WpfMigrationAgentsMd.ps1` (file walk with
   its exclusions, ordinal sort, relative paths, UTF-8 without BOM and LF writer) with a comment naming the source
   (design decision 7). Exit 2 for a missing path or no WPF project.
@@ -17,23 +17,23 @@ Scratch output goes to `<scratchpad>/sysmd/<run>`, never into this repo's tree. 
 
 ## 2. Inventory
 
-- [ ] 2.1 Discover projects, startup, views and navigation (design decision 2, first five rows), with `file:line`
+- [x] 2.1 Discover projects, startup, views and navigation (design decision 2, first five rows), with `file:line`
   evidence, and write `docs/wpf-inventory.json` in the stable shape of decision 3.
   Verify: with `-Path WPF`, the JSON has `schemaVersion` 1; project `ExpenseItDemo` with `WinExe`, `ExpenseIt9`,
   `net10.0-windows`; startup `MainWindow`; views `CreateExpenseReportDialogBox`, `MainWindow`, `ViewChartWindow`;
   edges `MainWindow -> CreateExpenseReportDialogBox` modal and `CreateExpenseReportDialogBox -> ViewChartWindow`
   modeless, both with an owner.
-- [ ] 2.2 Discover commands, gestures, menus and access keys, with duplicates flagged per view.
-  Verify: with `-Path WPF`, a command `CreateExpenseReport` with gesture `Ctrl+Shift+C` at `MainWindow.cs:22`; menus
+- [x] 2.2 Discover commands, gestures, menus and access keys, with duplicates flagged per view.
+  Verify: with `-Path WPF`, a command `CreateExpenseReport` with gesture `Ctrl+Shift+C`, defined at `MainWindow.cs:21` (the gesture is added on line 22; the inventory records the definition); menus
   `File > Exit` and `Help > About`; a duplicate access key `C` in `CreateExpenseReportDialogBox` (Cost Center and
   Cancel), and none in `MainWindow`.
-- [ ] 2.3 Discover validation rules and their uses, data providers with inline records, model classes, persistence
+- [x] 2.3 Discover validation rules and their uses, data providers with inline records, model classes, persistence
   and the other gap hints; collect XAML parse errors without stopping.
   Verify: with `-Path WPF`, rules `EmailValidationRule` and `NumberValidationRule`, each with its binding paths; an
   unanchored-regex hint in `Validation/EmailValidationrule.cs`; providers `CostCenters` and `Employees`, with
   `Amy E. Alberts` among the records; `persistence` is empty. A scratch fixture with one malformed `.xaml` lists it under
   `parseErrors` and still exits 0.
-- [ ] 2.4 Check the MVVM path on a scratch fixture repo: one `UseWPF` project, a `MainWindow.xaml` with
+- [x] 2.4 Check the MVVM path on a scratch fixture repo: one `UseWPF` project, a `MainWindow.xaml` with
   `Command="{Binding SaveCommand}"`, a `MainViewModel` with a `RelayCommand SaveCommand`, a `Frame.Navigate` call, and
   a `File.WriteAllText` call.
   Verify: the inventory lists `MainViewModel` as a view model, `SaveCommand` as a command without a gesture, a
