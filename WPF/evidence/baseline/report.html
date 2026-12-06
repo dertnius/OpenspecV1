@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ExpenseIt WPF baseline</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; font-size: 11pt; color: #1b1b1b; margin: 24px; }
+  h1 { margin-bottom: 4px; } h2 { margin-top: 28px; border-bottom: 2px solid #ccc; padding-bottom: 4px; }
+  table.facts td { padding: 2px 12px 2px 0; vertical-align: top; }
+  section.scenario { break-inside: avoid; page-break-inside: avoid; border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; margin: 14px 0; }
+  section.scenario h3 { margin: 0 0 6px 0; font-size: 12pt; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 9pt; font-weight: 600; margin-left: 8px; }
+  .Passed { background: #dff3e4; color: #0b6b2b; } .Failed { background: #fde2e1; color: #a4161a; } .Unknown { background: #eee; color: #555; }
+  .Gap { background: #fff1cc; color: #7a5200; }
+  ul.spec { margin: 4px 0 8px 18px; padding: 0; } ul.spec li { margin: 1px 0; }
+  .meta { color: #555; font-size: 9pt; } .error { color: #a4161a; white-space: pre-wrap; font-size: 9pt; }
+  figure { margin: 8px 0; } figure img { max-width: 100%; max-height: 520px; border: 1px solid #ccc; }
+  figcaption { font-size: 9pt; color: #555; }
+  code { font-family: Consolas, monospace; font-size: 10pt; background: #f4f4f4; padding: 0 3px; }
+</style></head><body>
+<h1>ExpenseIt WPF baseline</h1>
+<table class="facts">
+<tr><td>Generated</td><td>2026-12-06 16:15</td></tr>
+<tr><td>Commit</td><td>cde20af (with uncommitted changes)</td></tr>
+<tr><td>Screen</td><td>2560 x 1600 physical, scaling 150%</td></tr>
+<tr><td>Scenarios</td><td>58 driven with FlaUI: 58 passed, 0 failed, 0 not run in the last run; 1 pin a known gap</td></tr>
+<tr><td>Video</td><td>full-run.mp4 (run 20261206-150812), attached to the PR; times below point into it</td></tr>
+</table>
+<h2>application-shell</h2>
+<section class="scenario"><h3>Launch the application<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the application is not running</li><li><b>WHEN</b> the user starts ExpenseIt</li><li><b>THEN</b> the main window titled &quot;ExpenseIt Standalone&quot; is shown centered on the screen</li><li><b>AND</b> the window is at least 480 pixels wide and 260 pixels high</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:01</b></div>
+<figure><img src="application-shell--launch-the-application--01-main-window-after-start.png" alt="main window after start"><figcaption>main window after start</figcaption></figure>
+</section>
+<section class="scenario"><h3>Windows share one report<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the user changed the Email field in the main window to <code>jane@contoso.com</code></li><li><b>WHEN</b> the user opens the Create Expense Report dialog</li><li><b>THEN</b> the dialog shows <code>jane@contoso.com</code> as the email alias</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:03</b></div>
+<figure><img src="application-shell--windows-share-one-report--01-email-changed-in-the-main-window.png" alt="email changed in the main window"><figcaption>email changed in the main window</figcaption></figure>
+<figure><img src="application-shell--windows-share-one-report--02-dialog-shows-the-same-alias.png" alt="dialog shows the same alias"><figcaption>dialog shows the same alias</figcaption></figure>
+</section>
+<section class="scenario"><h3>Data is not persisted<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the user changed the expense report</li><li><b>WHEN</b> the application is closed and started again</li><li><b>THEN</b> the expense report contains the original seed data</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:11</b></div>
+<figure><img src="application-shell--data-is-not-persisted--01-report-changed.png" alt="report changed"><figcaption>report changed</figcaption></figure>
+<figure><img src="application-shell--data-is-not-persisted--02-after-restart.png" alt="after restart"><figcaption>after restart</figcaption></figure>
+<figure><img src="application-shell--data-is-not-persisted--03-seed-line-items-are-back.png" alt="seed line items are back"><figcaption>seed line items are back</figcaption></figure>
+</section>
+<section class="scenario"><h3>Open the File menu<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user opens the File menu</li><li><b>THEN</b> the items &quot;Create Expense Report...&quot;, a separator, and &quot;Exit&quot; are listed in that order</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:24</b></div>
+<figure><img src="application-shell--open-the-file-menu--01-file-menu-open.png" alt="file menu open"><figcaption>file menu open</figcaption></figure>
+</section>
+<section class="scenario"><h3>Open the Help menu<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user opens the Help menu</li><li><b>THEN</b> the item &quot;About ExpenseIt Standalone&quot; is listed</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:26</b></div>
+<figure><img src="application-shell--open-the-help-menu--01-help-menu-open.png" alt="help menu open"><figcaption>help menu open</figcaption></figure>
+</section>
+<section class="scenario"><h3>Open the dialog with the keyboard shortcut<span class="badge Passed">Passed</span><span class="badge Gap" title="The test pins behavior that differs from the spec, until a change settles it.">pinned gap</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window has focus</li><li><b>WHEN</b> the user presses <code>Ctrl+Shift+C</code></li><li><b>THEN</b> the Create Expense Report dialog opens modally, centered on the main window</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:28</b></div>
+<figure><img src="application-shell--open-the-dialog-with-the-keyboard-shortcut--01-dialog-opened-with-ctrl-shift-c.png" alt="dialog opened with ctrl shift c"><figcaption>dialog opened with ctrl shift c</figcaption></figure>
+</section>
+<section class="scenario"><h3>Open the dialog from the button<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user clicks &quot;Create Expense Report&quot;</li><li><b>THEN</b> the Create Expense Report dialog opens modally</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:36</b></div>
+<figure><img src="application-shell--open-the-dialog-from-the-button--01-main-window.png" alt="main window"><figcaption>main window</figcaption></figure>
+<figure><img src="application-shell--open-the-dialog-from-the-button--02-dialog-opened-from-the-button.png" alt="dialog opened from the button"><figcaption>dialog opened from the button</figcaption></figure>
+</section>
+<section class="scenario"><h3>Exit the application<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user selects File &gt; Exit</li><li><b>THEN</b> the main window closes and the application ends</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:44</b></div>
+<figure><img src="application-shell--exit-the-application--01-file-menu-open.png" alt="file menu open"><figcaption>file menu open</figcaption></figure>
+</section>
+<section class="scenario"><h3>Show the About box<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user selects Help &gt; About ExpenseIt Standalone</li><li><b>THEN</b> an information message box with the About text and an OK button is shown</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:46</b></div>
+<figure><img src="application-shell--show-the-about-box--01-about-box.png" alt="about box"><figcaption>about box</figcaption></figure>
+<figure><img src="application-shell--show-the-about-box--02-about-box-closed.png" alt="about box closed"><figcaption>about box closed</figcaption></figure>
+</section>
+<h2>employee-directory</h2>
+<section class="scenario"><h3>Directory contents<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the application has started</li><li><b>WHEN</b> each employee type filter is applied in turn</li><li><b>THEN</b> the five employees listed above appear in total, each under their own type</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:50</b></div>
+<figure><img src="employee-directory--directory-contents--01-fte-employees.png" alt="fte employees"><figcaption>fte employees</figcaption></figure>
+<figure><img src="employee-directory--directory-contents--02-csg-employees.png" alt="csg employees"><figcaption>csg employees</figcaption></figure>
+<figure><img src="employee-directory--directory-contents--03-vendor-employees.png" alt="vendor employees"><figcaption>vendor employees</figcaption></figure>
+</section>
+<section class="scenario"><h3>Filter by CSG<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user selects the CSG radio button</li><li><b>THEN</b> the employee list shows only &quot;Amy E. Alberts&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:54</b></div>
+<figure><img src="employee-directory--filter-by-csg--01-csg-selected.png" alt="csg selected"><figcaption>csg selected</figcaption></figure>
+</section>
+<section class="scenario"><h3>Filter by Vendor<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user selects the Vendor radio button</li><li><b>THEN</b> the employee list shows only &quot;Stefan Hesse&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:55</b></div>
+<figure><img src="employee-directory--filter-by-vendor--01-vendor-selected.png" alt="vendor selected"><figcaption>vendor selected</figcaption></figure>
+</section>
+<section class="scenario"><h3>Initial filter<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the application has just started</li><li><b>WHEN</b> the main window is shown</li><li><b>THEN</b> the FTE radio button is checked</li><li><b>AND</b> the list shows Terry Adams, Claire O&#39;Donnell, and Palle Peterson</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:57</b></div>
+<figure><img src="employee-directory--initial-filter--01-main-window-after-start.png" alt="main window after start"><figcaption>main window after start</figcaption></figure>
+</section>
+<section class="scenario"><h3>Arrow keys change the filter<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the FTE radio button has keyboard focus</li><li><b>WHEN</b> the user presses the Right arrow key</li><li><b>THEN</b> the CSG radio button is checked</li><li><b>AND</b> the list shows only CSG employees</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:00:59</b></div>
+<figure><img src="employee-directory--arrow-keys-change-the-filter--01-fte-has-focus.png" alt="fte has focus"><figcaption>fte has focus</figcaption></figure>
+<figure><img src="employee-directory--arrow-keys-change-the-filter--02-after-right-arrow.png" alt="after right arrow"><figcaption>after right arrow</figcaption></figure>
+</section>
+<section class="scenario"><h3>Select an employee<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the report&#39;s employee number is <code>57304</code></li><li><b>WHEN</b> the user selects &quot;Claire O&#39;Donnell&quot; in the employee list</li><li><b>THEN</b> the report&#39;s employee number is still <code>57304</code></li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:01</b></div>
+<figure><img src="employee-directory--select-an-employee--01-claire-selected.png" alt="claire selected"><figcaption>claire selected</figcaption></figure>
+<figure><img src="employee-directory--select-an-employee--02-report-keeps-its-employee-number.png" alt="report keeps its employee number"><figcaption>report keeps its employee number</figcaption></figure>
+</section>
+<h2>employee-profile</h2>
+<section class="scenario"><h3>Initial profile values<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the application has just started</li><li><b>WHEN</b> the main window is shown</li><li><b>THEN</b> the Email field shows <code>Someone@example.com</code></li><li><b>AND</b> the Employee Number field shows <code>57304</code></li><li><b>AND</b> the Cost Center selector shows &quot;Sales&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:10</b></div>
+<figure><img src="employee-profile--initial-profile-values--01-main-window-after-start.png" alt="main window after start"><figcaption>main window after start</figcaption></figure>
+</section>
+<section class="scenario"><h3>Valid email updates the report<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user types <code>jane@contoso.com</code> into the Email field</li><li><b>THEN</b> the report&#39;s <code>Alias</code> becomes <code>jane@contoso.com</code></li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:11</b></div>
+<figure><img src="employee-profile--valid-email-updates-the-report--01-valid-email-typed.png" alt="valid email typed"><figcaption>valid email typed</figcaption></figure>
+<figure><img src="employee-profile--valid-email-updates-the-report--02-report-alias.png" alt="report alias"><figcaption>report alias</figcaption></figure>
+</section>
+<section class="scenario"><h3>Invalid email is not committed<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the report&#39;s <code>Alias</code> is <code>Someone@example.com</code></li><li><b>WHEN</b> the user changes the Email field to <code>not-an-email</code></li><li><b>THEN</b> the field is marked invalid with a red error outline</li><li><b>AND</b> the report&#39;s <code>Alias</code> keeps its last valid value</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:20</b></div>
+<figure><img src="employee-profile--invalid-email-is-not-committed--01-invalid-email-with-red-outline.png" alt="invalid email with red outline"><figcaption>invalid email with red outline</figcaption></figure>
+<figure><img src="employee-profile--invalid-email-is-not-committed--02-report-keeps-the-last-valid-alias.png" alt="report keeps the last valid alias"><figcaption>report keeps the last valid alias</figcaption></figure>
+</section>
+<section class="scenario"><h3>Five-digit number accepted<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user enters <code>12345</code> in the Employee Number field</li><li><b>THEN</b> the report&#39;s <code>EmployeeNumber</code> becomes <code>12345</code></li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:29</b></div>
+<figure><img src="employee-profile--five-digit-number-accepted--01-five-digits-typed.png" alt="five digits typed"><figcaption>five digits typed</figcaption></figure>
+<figure><img src="employee-profile--five-digit-number-accepted--02-report-employee-number.png" alt="report employee number"><figcaption>report employee number</figcaption></figure>
+</section>
+<section class="scenario"><h3>Wrong length rejected<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user enters <code>123</code> in the Employee Number field</li><li><b>THEN</b> the field is marked invalid with a red error outline</li><li><b>AND</b> the message &quot;Number must be 5 digits long.&quot; is exposed to assistive technology as the field&#39;s help text (automation help text on the desktop, accessible description in the web app)</li><li><b>AND</b> the report&#39;s <code>EmployeeNumber</code> is not changed</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:38</b></div>
+<figure><img src="employee-profile--wrong-length-rejected--01-three-digits-with-red-outline.png" alt="three digits with red outline"><figcaption>three digits with red outline</figcaption></figure>
+<figure><img src="employee-profile--wrong-length-rejected--02-report-employee-number-unchanged.png" alt="report employee number unchanged"><figcaption>report employee number unchanged</figcaption></figure>
+</section>
+<section class="scenario"><h3>Choose a cost center<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user selects &quot;Marketing&quot; in the Cost Center drop-down</li><li><b>THEN</b> the report&#39;s <code>CostCenter</code> becomes <code>4034</code></li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:46</b></div>
+<figure><img src="employee-profile--choose-a-cost-center--01-cost-center-list-open.png" alt="cost center list open"><figcaption>cost center list open</figcaption></figure>
+<figure><img src="employee-profile--choose-a-cost-center--02-marketing-chosen.png" alt="marketing chosen"><figcaption>marketing chosen</figcaption></figure>
+<figure><img src="employee-profile--choose-a-cost-center--03-report-cost-center.png" alt="report cost center"><figcaption>report cost center</figcaption></figure>
+</section>
+<section class="scenario"><h3>Hover over an invalid email<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the Email field holds the invalid value <code>jane.doe</code></li><li><b>WHEN</b> the user hovers over the Email field</li><li><b>THEN</b> the tooltip shows &quot;Enter email.&quot; and not the validation message</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:01:56</b></div>
+<figure><img src="employee-profile--hover-over-an-invalid-email--01-tooltip-over-the-invalid-email.png" alt="tooltip over the invalid email"><figcaption>tooltip over the invalid email</figcaption></figure>
+</section>
+<section class="scenario"><h3>Profile values carried into the dialog<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the user set the Email to <code>jane@contoso.com</code> and the Cost Center to Marketing in the main window</li><li><b>WHEN</b> the user opens the Create Expense Report dialog</li><li><b>THEN</b> the Email Alias field shows <code>jane@contoso.com</code></li><li><b>AND</b> the Cost Center field shows <code>4034</code></li><li><b>AND</b> these fields cannot be edited</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:02:01</b></div>
+<figure><img src="employee-profile--profile-values-carried-into-the-dialog--01-profile-changed.png" alt="profile changed"><figcaption>profile changed</figcaption></figure>
+<figure><img src="employee-profile--profile-values-carried-into-the-dialog--02-dialog-shows-the-profile.png" alt="dialog shows the profile"><figcaption>dialog shows the profile</figcaption></figure>
+</section>
+<h2>expense-chart</h2>
+<section class="scenario"><h3>Chart follows the grid&#39;s sort order<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the user sorted the expense grid by cost</li><li><b>WHEN</b> a chart window is opened</li><li><b>THEN</b> its bars are in cost order: Mexican Lunch, Italian Dinner, Hotel, Taxi, Developer Conference</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:02:10</b></div>
+<figure><img src="expense-chart--chart-follows-the-grid-s-sort-order--01-grid-sorted-by-cost.png" alt="grid sorted by cost"><figcaption>grid sorted by cost</figcaption></figure>
+<figure><img src="expense-chart--chart-follows-the-grid-s-sort-order--02-chart-window-in-cost-order.png" alt="chart window in cost order"><figcaption>chart window in cost order</figcaption></figure>
+</section>
+<section class="scenario"><h3>Chart of the seed data<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the report holds the five seed line items</li><li><b>WHEN</b> the chart is shown</li><li><b>THEN</b> five bars are shown, labeled &quot;Mexican Lunch&quot;, &quot;Italian Dinner&quot;, &quot;Developer Conference&quot;, &quot;Taxi&quot;, and &quot;Hotel&quot;</li><li><b>AND</b> the &quot;Developer Conference&quot; bar (cost 90) is the tallest</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:02:20</b></div>
+<figure><img src="expense-chart--chart-of-the-seed-data--01-chart-of-the-seed-data.png" alt="chart of the seed data"><figcaption>chart of the seed data</figcaption></figure>
+</section>
+<section class="scenario"><h3>Preview reflects new items<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the dialog is open</li><li><b>WHEN</b> the user clicks &quot;Add Expense&quot;</li><li><b>THEN</b> the chart preview shows an additional bar</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:02:29</b></div>
+<figure><img src="expense-chart--preview-reflects-new-items--01-preview-with-five-bars.png" alt="preview with five bars"><figcaption>preview with five bars</figcaption></figure>
+<figure><img src="expense-chart--preview-reflects-new-items--02-preview-with-a-sixth-bar.png" alt="preview with a sixth bar"><figcaption>preview with a sixth bar</figcaption></figure>
+</section>
+<section class="scenario"><h3>Open and close the chart window<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the Create Expense Report dialog is open</li><li><b>WHEN</b> the user presses &quot;View Chart&quot;</li><li><b>THEN</b> a chart window opens showing the bars and &quot;Total Expenses ($):&quot;</li><li><b>AND</b> pressing Esc or Close closes the chart window</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:02:38</b></div>
+<figure><img src="expense-chart--open-and-close-the-chart-window--01-chart-window-open.png" alt="chart window open"><figcaption>chart window open</figcaption></figure>
+<figure><img src="expense-chart--open-and-close-the-chart-window--02-closed-with-esc.png" alt="closed with esc"><figcaption>closed with esc</figcaption></figure>
+<figure><img src="expense-chart--open-and-close-the-chart-window--03-closed-with-the-close-button.png" alt="closed with the close button"><figcaption>closed with the close button</figcaption></figure>
+</section>
+<section class="scenario"><h3>Chart windows close with the dialog<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> a chart window is open</li><li><b>WHEN</b> the user closes the Create Expense Report dialog</li><li><b>THEN</b> the chart window closes too</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:02:52</b></div>
+<figure><img src="expense-chart--chart-windows-close-with-the-dialog--01-two-chart-windows-open.png" alt="two chart windows open"><figcaption>two chart windows open</figcaption></figure>
+<figure><img src="expense-chart--chart-windows-close-with-the-dialog--02-dialog-and-chart-windows-closed.png" alt="dialog and chart windows closed"><figcaption>dialog and chart windows closed</figcaption></figure>
+</section>
+<section class="scenario"><h3>Cost change updates the bar<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the chart window is open</li><li><b>WHEN</b> the user changes the cost of &quot;Taxi&quot; from 70 to 20 in the dialog</li><li><b>THEN</b> the &quot;Taxi&quot; bar becomes shorter and its label shows 20</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:02:59</b></div>
+<figure><img src="expense-chart--cost-change-updates-the-bar--01-taxi-bar-at-70.png" alt="taxi bar at 70"><figcaption>taxi bar at 70</figcaption></figure>
+<figure><img src="expense-chart--cost-change-updates-the-bar--02-taxi-bar-at-20.png" alt="taxi bar at 20"><figcaption>taxi bar at 20</figcaption></figure>
+</section>
+<h2>expense-line-items</h2>
+<section class="scenario"><h3>Line item holds three fields<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> a line item with type &quot;Meal&quot;, description &quot;Mexican Lunch&quot;, and cost 12</li><li><b>WHEN</b> the line item is shown in the expense grid</li><li><b>THEN</b> the grid row shows &quot;Meal&quot;, &quot;Mexican Lunch&quot;, and &quot;12&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:03:10</b></div>
+<figure><img src="expense-line-items--line-item-holds-three-fields--01-first-row-of-the-grid.png" alt="first row of the grid"><figcaption>first row of the grid</figcaption></figure>
+</section>
+<section class="scenario"><h3>Initial grid contents<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the application has just started</li><li><b>WHEN</b> the user opens the Create Expense Report dialog</li><li><b>THEN</b> the grid shows the five seed line items in the order listed</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:03:18</b></div>
+<figure><img src="expense-line-items--initial-grid-contents--01-seed-line-items.png" alt="seed line items"><figcaption>seed line items</figcaption></figure>
+</section>
+<section class="scenario"><h3>Grid columns<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the Create Expense Report dialog is open</li><li><b>WHEN</b> the user looks at the expense grid</li><li><b>THEN</b> the column headers are &quot;Expense type&quot;, &quot;Description&quot;, and &quot;Cost&quot;</li><li><b>AND</b> no blank placeholder row is shown at the bottom</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:03:25</b></div>
+<figure><img src="expense-line-items--grid-columns--01-grid-columns.png" alt="grid columns"><figcaption>grid columns</figcaption></figure>
+</section>
+<section class="scenario"><h3>Add a new expense row<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the report has 5 line items</li><li><b>WHEN</b> the user clicks &quot;Add Expense&quot;</li><li><b>THEN</b> the report has 6 line items</li><li><b>AND</b> the last row shows &quot;(Expense type)&quot;, &quot;(Description)&quot;, and &quot;0&quot;</li><li><b>AND</b> the last row is selected with focus in its &quot;Expense type&quot; cell</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:03:33</b></div>
+<figure><img src="expense-line-items--add-a-new-expense-row--01-new-row-added-and-focused.png" alt="new row added and focused"><figcaption>new row added and focused</figcaption></figure>
+</section>
+<section class="scenario"><h3>Edit a description<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the dialog is open</li><li><b>WHEN</b> the user changes the description of &quot;Taxi&quot; to &quot;Airport taxi&quot;</li><li><b>THEN</b> the line item&#39;s description becomes &quot;Airport taxi&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:03:40</b></div>
+<figure><img src="expense-line-items--edit-a-description--01-editing-the-description.png" alt="editing the description"><figcaption>editing the description</figcaption></figure>
+<figure><img src="expense-line-items--edit-a-description--02-description-committed.png" alt="description committed"><figcaption>description committed</figcaption></figure>
+</section>
+<section class="scenario"><h3>Non-numeric cost is rejected<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the dialog is open</li><li><b>WHEN</b> the user types <code>abc</code> in a Cost cell</li><li><b>THEN</b> the cell is marked invalid</li><li><b>AND</b> the line item&#39;s cost is not changed</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:03:50</b></div>
+<figure><img src="expense-line-items--non-numeric-cost-is-rejected--01-abc-in-a-cost-cell-marked-invalid.png" alt="abc in a cost cell marked invalid"><figcaption>abc in a cost cell marked invalid</figcaption></figure>
+</section>
+<section class="scenario"><h3>Delete a row<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the dialog is open with 5 line items and the &quot;Taxi&quot; row is selected, not in edit mode</li><li><b>WHEN</b> the user presses Delete</li><li><b>THEN</b> the report has 4 line items and &quot;Taxi&quot; is no longer listed</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:03:59</b></div>
+<figure><img src="expense-line-items--delete-a-row--01-taxi-row-selected.png" alt="taxi row selected"><figcaption>taxi row selected</figcaption></figure>
+<figure><img src="expense-line-items--delete-a-row--02-taxi-row-deleted.png" alt="taxi row deleted"><figcaption>taxi row deleted</figcaption></figure>
+</section>
+<section class="scenario"><h3>Sort by cost<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the dialog is open with the seed line items</li><li><b>WHEN</b> the user clicks the &quot;Cost&quot; column header</li><li><b>THEN</b> the grid rows are ordered by cost</li><li><b>AND</b> the chart preview shows the bars in the same cost order: Mexican Lunch, Italian Dinner, Hotel, Taxi, Developer Conference</li><li><b>AND</b> the report&#39;s line items keep their original order</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:04:07</b></div>
+<figure><img src="expense-line-items--sort-by-cost--01-grid-sorted-by-cost.png" alt="grid sorted by cost"><figcaption>grid sorted by cost</figcaption></figure>
+</section>
+<h2>expense-report-submission</h2>
+<section class="scenario"><h3>Submit with an invalid cost<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> a Cost cell holds the invalid value <code>abc</code></li><li><b>WHEN</b> the user presses OK</li><li><b>THEN</b> an error message &quot;Please, fix the errors.&quot; is shown</li><li><b>AND</b> after it is dismissed, the dialog is still open</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:04:15</b></div>
+<figure><img src="expense-report-submission--submit-with-an-invalid-cost--01-cost-cell-holds-abc.png" alt="cost cell holds abc"><figcaption>cost cell holds abc</figcaption></figure>
+<figure><img src="expense-report-submission--submit-with-an-invalid-cost--02-error-message.png" alt="error message"><figcaption>error message</figcaption></figure>
+<figure><img src="expense-report-submission--submit-with-an-invalid-cost--03-dialog-still-open.png" alt="dialog still open"><figcaption>dialog still open</figcaption></figure>
+</section>
+<section class="scenario"><h3>Submit a valid report<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> all expense cells are valid</li><li><b>WHEN</b> the user presses OK</li><li><b>THEN</b> the message &quot;Expense Report Created!&quot; is shown</li><li><b>AND</b> after it is dismissed, the dialog closes</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:04:26</b></div>
+<figure><img src="expense-report-submission--submit-a-valid-report--01-expense-report-created-message.png" alt="expense report created message"><figcaption>expense report created message</figcaption></figure>
+<figure><img src="expense-report-submission--submit-a-valid-report--02-dialog-closed.png" alt="dialog closed"><figcaption>dialog closed</figcaption></figure>
+</section>
+<section class="scenario"><h3>Press Enter in a read-only field<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the dialog is open and focus is on the Email Alias field</li><li><b>WHEN</b> the user presses Enter</li><li><b>THEN</b> the OK behavior runs</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:04:31</b></div>
+<figure><img src="expense-report-submission--press-enter-in-a-read-only-field--01-focus-on-email-alias.png" alt="focus on email alias"><figcaption>focus on email alias</figcaption></figure>
+<figure><img src="expense-report-submission--press-enter-in-a-read-only-field--02-enter-ran-ok.png" alt="enter ran ok"><figcaption>enter ran ok</figcaption></figure>
+</section>
+<section class="scenario"><h3>Press Enter on Add Expense<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the &quot;Add Expense&quot; button has focus</li><li><b>WHEN</b> the user presses Enter</li><li><b>THEN</b> a new line item is added and OK does not run</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:04:36</b></div>
+<figure><img src="expense-report-submission--press-enter-on-add-expense--01-focus-on-add-expense.png" alt="focus on add expense"><figcaption>focus on add expense</figcaption></figure>
+<figure><img src="expense-report-submission--press-enter-on-add-expense--02-enter-added-a-row.png" alt="enter added a row"><figcaption>enter added a row</figcaption></figure>
+</section>
+<section class="scenario"><h3>Cancel after adding an expense<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the report has 5 line items</li><li><b>WHEN</b> the user clicks &quot;Add Expense&quot; and then presses Cancel</li><li><b>AND</b> the user opens the Create Expense Report dialog again</li><li><b>THEN</b> the report has 6 line items</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:04:46</b></div>
+<figure><img src="expense-report-submission--cancel-after-adding-an-expense--01-expense-added.png" alt="expense added"><figcaption>expense added</figcaption></figure>
+<figure><img src="expense-report-submission--cancel-after-adding-an-expense--02-reopened-with-six-items.png" alt="reopened with six items"><figcaption>reopened with six items</figcaption></figure>
+</section>
+<section class="scenario"><h3>Reopen after OK<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the user accepted a report with OK</li><li><b>WHEN</b> the user opens the Create Expense Report dialog again</li><li><b>THEN</b> the same line items as before are shown</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:04:56</b></div>
+<figure><img src="expense-report-submission--reopen-after-ok--01-same-line-items-after-reopening.png" alt="same line items after reopening"><figcaption>same line items after reopening</figcaption></figure>
+</section>
+<h2>expense-totals</h2>
+<section class="scenario"><h3>Total of seed data<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the report holds the seed line items (12, 45, 90, 70, 60)</li><li><b>WHEN</b> the Create Expense Report dialog is opened</li><li><b>THEN</b> &quot;Total Expenses ($):&quot; shows 277</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:06</b></div>
+<figure><img src="expense-totals--total-of-seed-data--01-total-of-the-seed-data.png" alt="total of the seed data"><figcaption>total of the seed data</figcaption></figure>
+</section>
+<section class="scenario"><h3>Edit a cost<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the total is 277</li><li><b>WHEN</b> the user changes the cost of &quot;Taxi&quot; from 70 to 80 and commits the cell</li><li><b>THEN</b> the dialog shows a total of 287</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:13</b></div>
+<figure><img src="expense-totals--edit-a-cost--01-taxi-costs-80.png" alt="taxi costs 80"><figcaption>taxi costs 80</figcaption></figure>
+</section>
+<section class="scenario"><h3>Chart window follows the change<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the chart window is open showing a total of 277</li><li><b>WHEN</b> the user changes the cost of &quot;Hotel&quot; from 60 to 100 in the dialog</li><li><b>THEN</b> the chart window shows a total of 317</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:22</b></div>
+<figure><img src="expense-totals--chart-window-follows-the-change--01-chart-window-shows-277.png" alt="chart window shows 277"><figcaption>chart window shows 277</figcaption></figure>
+<figure><img src="expense-totals--chart-window-follows-the-change--02-hotel-costs-100.png" alt="hotel costs 100"><figcaption>hotel costs 100</figcaption></figure>
+</section>
+<section class="scenario"><h3>Delete a row<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the total is 277</li><li><b>WHEN</b> the user deletes the &quot;Taxi&quot; row (cost 70) with the Delete key</li><li><b>THEN</b> the dialog still shows a total of 277</li><li><b>AND</b> after the user changes any line item&#39;s cost, the total is recalculated without &quot;Taxi&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:33</b></div>
+<figure><img src="expense-totals--delete-a-row--01-taxi-deleted-and-the-total-still-shows-277.png" alt="taxi deleted and the total still shows 277"><figcaption>taxi deleted and the total still shows 277</figcaption></figure>
+<figure><img src="expense-totals--delete-a-row--02-total-recalculated-without-taxi.png" alt="total recalculated without taxi"><figcaption>total recalculated without taxi</figcaption></figure>
+</section>
+<section class="scenario"><h3>Add an expense<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the total is 277</li><li><b>WHEN</b> the user clicks &quot;Add Expense&quot;</li><li><b>THEN</b> the total is still 277</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:43</b></div>
+<figure><img src="expense-totals--add-an-expense--01-new-expense-and-the-total-still-shows-277.png" alt="new expense and the total still shows 277"><figcaption>new expense and the total still shows 277</figcaption></figure>
+</section>
+<h2>input-validation</h2>
+<section class="scenario"><h3>Employee number uses fixed length<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user enters <code>999999</code> in the Employee Number field</li><li><b>THEN</b> the field is marked invalid with the reason &quot;Number must be 5 digits long.&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:51</b></div>
+<figure><img src="input-validation--employee-number-uses-fixed-length--01-six-digits-marked-invalid.png" alt="six digits marked invalid"><figcaption>six digits marked invalid</figcaption></figure>
+</section>
+<h2>ui-accessibility</h2>
+<section class="scenario"><h3>Screen reader reads the email field<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> a screen reader is running</li><li><b>WHEN</b> focus moves to the email text box in the main window</li><li><b>THEN</b> the screen reader announces &quot;Email&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:53</b></div>
+<figure><img src="ui-accessibility--screen-reader-reads-the-email-field--01-focus-on-the-email-field.png" alt="focus on the email field"><figcaption>focus on the email field</figcaption></figure>
+</section>
+<section class="scenario"><h3>Cost center items are named<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> a screen reader is running</li><li><b>WHEN</b> the user moves through the Cost Center drop-down items</li><li><b>THEN</b> each item is announced by its cost center name, such as &quot;Marketing&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:54</b></div>
+<figure><img src="ui-accessibility--cost-center-items-are-named--01-moving-through-the-cost-centers.png" alt="moving through the cost centers"><figcaption>moving through the cost centers</figcaption></figure>
+</section>
+<section class="scenario"><h3>Invalid employee number<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> a screen reader is running</li><li><b>WHEN</b> the Employee Number field holds <code>123</code></li><li><b>THEN</b> the field&#39;s help text is &quot;Number must be 5 digits long.&quot;</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:57</b></div>
+<figure><img src="ui-accessibility--invalid-employee-number--01-employee-number-123.png" alt="employee number 123"><figcaption>employee number 123</figcaption></figure>
+</section>
+<section class="scenario"><h3>Open the File menu with the keyboard<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user presses Alt+F</li><li><b>THEN</b> the File menu opens</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:05:59</b></div>
+<figure><img src="ui-accessibility--open-the-file-menu-with-the-keyboard--01-file-menu-opened-with-alt-f.png" alt="file menu opened with alt f"><figcaption>file menu opened with alt f</figcaption></figure>
+</section>
+<section class="scenario"><h3>Jump to the employee number<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user presses Alt+N</li><li><b>THEN</b> keyboard focus moves to the Employee Number field</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:06:01</b></div>
+<figure><img src="ui-accessibility--jump-to-the-employee-number--01-focus-moved-with-alt-n.png" alt="focus moved with alt n"><figcaption>focus moved with alt n</figcaption></figure>
+</section>
+<section class="scenario"><h3>Add an expense with the keyboard<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the Create Expense Report dialog is open</li><li><b>WHEN</b> the user presses Alt+E</li><li><b>THEN</b> a new line item is added</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:06:03</b></div>
+<figure><img src="ui-accessibility--add-an-expense-with-the-keyboard--01-expense-added-with-alt-e.png" alt="expense added with alt e"><figcaption>expense added with alt e</figcaption></figure>
+</section>
+<section class="scenario"><h3>Press Alt+C in the dialog<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the Create Expense Report dialog is open</li><li><b>WHEN</b> the user presses Alt+C</li><li><b>THEN</b> focus moves to the Cost Center field or the Cancel button</li><li><b>AND</b> the dialog stays open</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:06:11</b></div>
+<figure><img src="ui-accessibility--press-alt-c-in-the-dialog--01-after-alt-c.png" alt="after alt c"><figcaption>after alt c</figcaption></figure>
+</section>
+<section class="scenario"><h3>Hover over the create button<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the main window is shown</li><li><b>WHEN</b> the user hovers over &quot;Create Expense Report&quot;</li><li><b>THEN</b> the tooltip &quot;Opens a dialog for creating expense report&quot; is shown</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:06:19</b></div>
+<figure><img src="ui-accessibility--hover-over-the-create-button--01-tooltip-over-create-expense-report.png" alt="tooltip over create expense report"><figcaption>tooltip over create expense report</figcaption></figure>
+</section>
+<section class="scenario"><h3>Wrap around the radio group<span class="badge Passed">Passed</span></h3>
+<ul class="spec"><li><b>GIVEN</b> the Vendor radio button has keyboard focus</li><li><b>WHEN</b> the user presses the Right arrow key</li><li><b>THEN</b> focus moves to the FTE radio button</li></ul>
+<div class="meta">Run 20261206-150812 &middot; video at <b>00:06:23</b></div>
+<figure><img src="ui-accessibility--wrap-around-the-radio-group--01-vendor-has-focus.png" alt="vendor has focus"><figcaption>vendor has focus</figcaption></figure>
+<figure><img src="ui-accessibility--wrap-around-the-radio-group--02-after-right-arrow.png" alt="after right arrow"><figcaption>after right arrow</figcaption></figure>
+</section>
+<h2>Not in the baseline (walked by hand)</h2><ul>
+<li>ui-accessibility / Focus in high contrast: Needs Windows high-contrast mode and rendering.</li>
+<li>ui-accessibility / Grid in high contrast: Needs Windows high-contrast mode and a modal dialog.</li>
+</ul>
+</body></html>
