@@ -36,6 +36,8 @@ Run OpenSpec commands from `WPF/`, where the OpenSpec root lives.
 - Migration loop for one capability, end to end: `docs/blazor-migration-loop.md`.
 - Start another WPF repo's migration: `pwsh scripts/New-WpfMigrationAgentsMd.ps1 -Path <repo>` writes its `AGENTS.md`
   and `docs/wpf-web-migration.md` (GitLab wording, `-WebStack BlazorMudBlazor|Blazor|Other`, `-Force` to overwrite).
+- Its `system.md`: `pwsh scripts/New-WpfSystemMd.ps1 -Path <repo> [-Eval]` writes `docs/wpf-inventory.json`, a
+  `docs/system.md` skeleton with `FILL` holes and `docs/system-md-fill.md`; then its agent "follows docs/system-md-fill.md".
 - Coverage: `dotnet test WPF/ExpenseItDemo.Tests -s WPF/ExpenseItDemo.Tests/coverage.runsettings`
   writes Cobertura XML to `TestResults/`. Every run also writes `scenario-coverage-report.md` next to the test DLL.
 - Tooling: `dotnet` may not be on the Git Bash PATH. Use `"/c/Program Files/dotnet/dotnet.exe"`.
