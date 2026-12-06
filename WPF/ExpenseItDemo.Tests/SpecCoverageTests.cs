@@ -92,8 +92,10 @@ namespace ExpenseItDemo.Tests
 
         private void WriteReport(List<string> scenarios, Dictionary<string, string> automated, Dictionary<string, MatrixRow> matrix)
         {
-            var model = scenarios.Count(s => automated.TryGetValue(s, out var l) && l == "model");
-            var window = scenarios.Count(s => automated.TryGetValue(s, out var l) && l == "window");
+            var model = scenarios.Count(s => automated.TryGetValue(s, out var l) && HasLayer(l, "model"));
+            var window = scenarios.Count(s => automated.TryGetValue(s, out var l) && HasLayer(l, "window"));
+            var ui = scenarios.Count(s => automated.TryGetValue(s, out var l) && HasLayer(l, "ui"));
+            var total = scenarios.Count(automated.ContainsKey);
             var manual = scenarios.Count(s => matrix.TryGetValue(s, out var r) && r.Manual);
             var webOnly = scenarios.Count(s => matrix.TryGetValue(s, out var r) && r.WebOnly);
             var gaps = GapScenarios();
@@ -101,7 +103,7 @@ namespace ExpenseItDemo.Tests
             var sb = new StringBuilder();
             sb.AppendLine("# Scenario coverage report");
             sb.AppendLine();
-            sb.AppendLine($"Scenarios: {scenarios.Count}. Automated: {model + window} ({model} model, {window} window). Manual: {manual}. Web only: {webOnly}. Pinned gaps: {gaps.Count}.");
+            sb.AppendLine($"Scenarios: {scenarios.Count}. Automated: {total} ({model} model, {window} window, {ui} ui; a scenario can have several layers). Manual: {manual}. Web only: {webOnly}. Pinned gaps: {gaps.Count}.");
             sb.AppendLine();
             sb.AppendLine("| Capability | Automated | Manual | Total |");
             sb.AppendLine("|---|---|---|---|");
@@ -126,7 +128,7 @@ namespace ExpenseItDemo.Tests
 
             var path = Path.Combine(AppContext.BaseDirectory, "scenario-coverage-report.md");
             File.WriteAllText(path, sb.ToString());
-            _output.WriteLine($"Automated {model + window}/{scenarios.Count} ({model} model, {window} window), manual {manual}. Report: {path}");
+            _output.WriteLine($"Automated {total}/{scenarios.Count} ({model} model, {window} window, {ui} ui), manual {manual}. Report: {path}");
         }
 
         private static string FindWpfRoot()
@@ -222,21 +224,40 @@ namespace ExpenseItDemo.Tests
                 .Where(m => m.GetCustomAttribute<FactAttribute>() is { DisplayName: not null });
         }
 
-        /// <summary>DisplayName → Layer trait ("model" or "window").</summary>
+        /// <summary>
+        ///     DisplayName → its layers in canonical order, for example "window" or "window, ui": the Layer trait of the
+        ///     tests in this assembly, plus "ui" for each test of the UI test project (<see cref="UiTests" />).
+        /// </summary>
         private static Dictionary<string, string> AutomatedScenarios()
         {
-            var result = new Dictionary<string, string>(StringComparer.Ordinal);
+            var layers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             foreach (var method in FactMethods())
             {
                 var name = method.GetCustomAttribute<FactAttribute>().DisplayName;
                 var layer = Traits(method).Where(t => t.Name == "Layer").Select(t => t.Value).FirstOrDefault() ?? "(no Layer trait)";
-                if (!result.TryAdd(name, layer))
+                if (!layers.TryAdd(name, new List<string> { layer }))
                 {
                     throw new InvalidOperationException($"Two tests share the DisplayName '{name}'.");
                 }
             }
 
-            return result;
+            var uiNames = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var (name, _) in UiTests())
+            {
+                if (!uiNames.Add(name))
+                {
+                    throw new InvalidOperationException($"Two UI tests share the DisplayName '{name}'.");
+                }
+
+                if (!layers.TryGetValue(name, out var list))
+                {
+                    layers[name] = list = new List<string>();
+                }
+
+                list.Add("ui");
+            }
+
+            return layers.ToDictionary(p => p.Key, p => CanonicalLayers(p.Value), StringComparer.Ordinal);
         }
 
         private static HashSet<string> GapScenarios()
@@ -244,8 +265,46 @@ namespace ExpenseItDemo.Tests
             return FactMethods()
                 .Where(m => Traits(m).Any(t => t.Name == "Gap" && t.Value == "true"))
                 .Select(m => m.GetCustomAttribute<FactAttribute>().DisplayName)
+                .Concat(UiTests().Where(t => t.Gap).Select(t => t.Name))
                 .ToHashSet(StringComparer.Ordinal);
         }
+
+        private static readonly Regex UiFact = new Regex(
+            @"\[(?:Xunit\.)?Fact\(DisplayName\s*=\s*""(?<name>[^""]+)""\)\](?<attrs>(?:\s*\[[^\]]*\])*)", RegexOptions.Compiled);
+
+        /// <summary>
+        ///     The UI tests in <c>WPF/ExpenseItDemo.UiTests</c> (layer "ui"), read from source so this headless project
+        ///     needs no reference to FlaUI. <c>Harness/</c> is skipped: its smoke tests name no scenario.
+        /// </summary>
+        private static IEnumerable<(string Name, bool Gap)> UiTests()
+        {
+            var dir = Path.Combine(FindWpfRoot(), "ExpenseItDemo.UiTests");
+            if (!Directory.Exists(dir))
+            {
+                return Enumerable.Empty<(string, bool)>();
+            }
+
+            var harness = Path.Combine(dir, "Harness") + Path.DirectorySeparatorChar;
+            var build = new[] { Path.Combine(dir, "bin") + Path.DirectorySeparatorChar, Path.Combine(dir, "obj") + Path.DirectorySeparatorChar };
+            return Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories)
+                .Where(f => !f.StartsWith(harness, StringComparison.OrdinalIgnoreCase) && !build.Any(b => f.StartsWith(b, StringComparison.OrdinalIgnoreCase)))
+                .SelectMany(f => UiFact.Matches(File.ReadAllText(f)))
+                .Select(m => (m.Groups["name"].Value,
+                    Regex.IsMatch(m.Groups["attrs"].Value, @"Trait\(\s*""Gap""\s*,\s*""true""\s*\)")))
+                .ToList();
+        }
+
+        private static readonly string[] LayerOrder = { "model", "window", "ui" };
+
+        /// <summary>"ui, window" and "window, ui" both become "window, ui"; unknown layers sort last.</summary>
+        private static string CanonicalLayers(IEnumerable<string> layers)
+        {
+            return string.Join(", ", layers.Select(l => l.Trim()).Where(l => l.Length > 0).Distinct()
+                .OrderBy(l => Array.IndexOf(LayerOrder, l) is var i && i >= 0 ? i : LayerOrder.Length)
+                .ThenBy(l => l, StringComparer.Ordinal));
+        }
+
+        private static bool HasLayer(string layers, string layer) => layers.Split(", ").Contains(layer);
 
         private static IEnumerable<(string Name, string Value)> Traits(MethodInfo method)
         {
@@ -274,7 +333,7 @@ namespace ExpenseItDemo.Tests
                 var key = $"{cells[1]} / {cells[2]}";
                 var manual = cells[3] == "manual";
                 var webOnly = cells[3] == "web-only";
-                var layer = manual || webOnly ? null : cells[3].Substring("automated".Length).TrimStart(':', ' ');
+                var layer = manual || webOnly ? null : CanonicalLayers(cells[3].Substring("automated".Length).TrimStart(':', ' ').Split(','));
                 if (!rows.TryAdd(key, new MatrixRow(manual, layer, cells[4], webOnly)))
                 {
                     throw new InvalidOperationException($"Duplicate row in scenario-coverage.md: {key}");

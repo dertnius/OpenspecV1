@@ -1,0 +1,513 @@
+{
+  "Video": {
+    "File": "full-run.mp4",
+    "RunId": "20261206-150812"
+  },
+  "Scenarios": {
+    "Harness: launch, screenshot and close": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:12.8774531Z",
+      "VideoOffsetSeconds": 0.0237664,
+      "Screenshots": [
+        "harness-launch-screenshot-and-close--01-main-window.png"
+      ]
+    },
+    "application-shell / Data is not persisted": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:24.719912Z",
+      "VideoOffsetSeconds": 11.8691362,
+      "Screenshots": [
+        "application-shell--data-is-not-persisted--01-report-changed.png",
+        "application-shell--data-is-not-persisted--02-after-restart.png",
+        "application-shell--data-is-not-persisted--03-seed-line-items-are-back.png"
+      ]
+    },
+    "application-shell / Exit the application": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:57.0524215Z",
+      "VideoOffsetSeconds": 44.20176,
+      "Screenshots": [
+        "application-shell--exit-the-application--01-file-menu-open.png"
+      ]
+    },
+    "application-shell / Launch the application": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:14.3836141Z",
+      "VideoOffsetSeconds": 1.5329464,
+      "Screenshots": [
+        "application-shell--launch-the-application--01-main-window-after-start.png"
+      ]
+    },
+    "application-shell / Open the File menu": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:37.5138994Z",
+      "VideoOffsetSeconds": 24.6628683,
+      "Screenshots": [
+        "application-shell--open-the-file-menu--01-file-menu-open.png"
+      ]
+    },
+    "application-shell / Open the Help menu": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:39.4777227Z",
+      "VideoOffsetSeconds": 26.626977,
+      "Screenshots": [
+        "application-shell--open-the-help-menu--01-help-menu-open.png"
+      ]
+    },
+    "application-shell / Open the dialog from the button": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:48.9402893Z",
+      "VideoOffsetSeconds": 36.0896073,
+      "Screenshots": [
+        "application-shell--open-the-dialog-from-the-button--01-main-window.png",
+        "application-shell--open-the-dialog-from-the-button--02-dialog-opened-from-the-button.png"
+      ]
+    },
+    "application-shell / Open the dialog with the keyboard shortcut": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:41.4127023Z",
+      "VideoOffsetSeconds": 28.561879,
+      "Screenshots": [
+        "application-shell--open-the-dialog-with-the-keyboard-shortcut--01-dialog-opened-with-ctrl-shift-c.png"
+      ]
+    },
+    "application-shell / Show the About box": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:59.045663Z",
+      "VideoOffsetSeconds": 46.1948661,
+      "Screenshots": [
+        "application-shell--show-the-about-box--01-about-box.png",
+        "application-shell--show-the-about-box--02-about-box-closed.png"
+      ]
+    },
+    "application-shell / Windows share one report": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:08:15.8922216Z",
+      "VideoOffsetSeconds": 3.0414306,
+      "Screenshots": [
+        "application-shell--windows-share-one-report--01-email-changed-in-the-main-window.png",
+        "application-shell--windows-share-one-report--02-dialog-shows-the-same-alias.png"
+      ]
+    },
+    "employee-directory / Arrow keys change the filter": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:12.0700834Z",
+      "VideoOffsetSeconds": 59.2194656,
+      "Screenshots": [
+        "employee-directory--arrow-keys-change-the-filter--01-fte-has-focus.png",
+        "employee-directory--arrow-keys-change-the-filter--02-after-right-arrow.png"
+      ]
+    },
+    "employee-directory / Directory contents": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:02.9092273Z",
+      "VideoOffsetSeconds": 50.0585005,
+      "Screenshots": [
+        "employee-directory--directory-contents--01-fte-employees.png",
+        "employee-directory--directory-contents--02-csg-employees.png",
+        "employee-directory--directory-contents--03-vendor-employees.png"
+      ]
+    },
+    "employee-directory / Filter by CSG": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:07.0663479Z",
+      "VideoOffsetSeconds": 54.2156353,
+      "Screenshots": [
+        "employee-directory--filter-by-csg--01-csg-selected.png"
+      ]
+    },
+    "employee-directory / Filter by Vendor": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:08.8086774Z",
+      "VideoOffsetSeconds": 55.9578878,
+      "Screenshots": [
+        "employee-directory--filter-by-vendor--01-vendor-selected.png"
+      ]
+    },
+    "employee-directory / Initial filter": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:10.4623683Z",
+      "VideoOffsetSeconds": 57.6116322,
+      "Screenshots": [
+        "employee-directory--initial-filter--01-main-window-after-start.png"
+      ]
+    },
+    "employee-directory / Select an employee": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:14.7624322Z",
+      "VideoOffsetSeconds": 61.9116657,
+      "Screenshots": [
+        "employee-directory--select-an-employee--01-claire-selected.png",
+        "employee-directory--select-an-employee--02-report-keeps-its-employee-number.png"
+      ]
+    },
+    "employee-profile / Choose a cost center": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:59.7774024Z",
+      "VideoOffsetSeconds": 106.9267551,
+      "Screenshots": [
+        "employee-profile--choose-a-cost-center--01-cost-center-list-open.png",
+        "employee-profile--choose-a-cost-center--02-marketing-chosen.png",
+        "employee-profile--choose-a-cost-center--03-report-cost-center.png"
+      ]
+    },
+    "employee-profile / Five-digit number accepted": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:42.1902346Z",
+      "VideoOffsetSeconds": 89.339551,
+      "Screenshots": [
+        "employee-profile--five-digit-number-accepted--01-five-digits-typed.png",
+        "employee-profile--five-digit-number-accepted--02-report-employee-number.png"
+      ]
+    },
+    "employee-profile / Hover over an invalid email": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:10:09.6130861Z",
+      "VideoOffsetSeconds": 116.7624359,
+      "Screenshots": [
+        "employee-profile--hover-over-an-invalid-email--01-tooltip-over-the-invalid-email.png"
+      ]
+    },
+    "employee-profile / Initial profile values": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:23.001932Z",
+      "VideoOffsetSeconds": 70.1511996,
+      "Screenshots": [
+        "employee-profile--initial-profile-values--01-main-window-after-start.png"
+      ]
+    },
+    "employee-profile / Invalid email is not committed": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:33.3675772Z",
+      "VideoOffsetSeconds": 80.5168636,
+      "Screenshots": [
+        "employee-profile--invalid-email-is-not-committed--01-invalid-email-with-red-outline.png",
+        "employee-profile--invalid-email-is-not-committed--02-report-keeps-the-last-valid-alias.png"
+      ]
+    },
+    "employee-profile / Profile values carried into the dialog": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:10:13.8664004Z",
+      "VideoOffsetSeconds": 121.0155873,
+      "Screenshots": [
+        "employee-profile--profile-values-carried-into-the-dialog--01-profile-changed.png",
+        "employee-profile--profile-values-carried-into-the-dialog--02-dialog-shows-the-profile.png"
+      ]
+    },
+    "employee-profile / Valid email updates the report": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:24.5412024Z",
+      "VideoOffsetSeconds": 71.690501,
+      "Screenshots": [
+        "employee-profile--valid-email-updates-the-report--01-valid-email-typed.png",
+        "employee-profile--valid-email-updates-the-report--02-report-alias.png"
+      ]
+    },
+    "employee-profile / Wrong length rejected": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:09:50.9848074Z",
+      "VideoOffsetSeconds": 98.1339535,
+      "Screenshots": [
+        "employee-profile--wrong-length-rejected--01-three-digits-with-red-outline.png",
+        "employee-profile--wrong-length-rejected--02-report-employee-number-unchanged.png"
+      ]
+    },
+    "expense-chart / Chart follows the grid\u0027s sort order": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:10:23.8146175Z",
+      "VideoOffsetSeconds": 130.9638053,
+      "Screenshots": [
+        "expense-chart--chart-follows-the-grid-s-sort-order--01-grid-sorted-by-cost.png",
+        "expense-chart--chart-follows-the-grid-s-sort-order--02-chart-window-in-cost-order.png"
+      ]
+    },
+    "expense-chart / Chart of the seed data": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:10:33.7589626Z",
+      "VideoOffsetSeconds": 140.9081866,
+      "Screenshots": [
+        "expense-chart--chart-of-the-seed-data--01-chart-of-the-seed-data.png"
+      ]
+    },
+    "expense-chart / Chart windows close with the dialog": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:11:05.0047704Z",
+      "VideoOffsetSeconds": 172.1540188,
+      "Screenshots": [
+        "expense-chart--chart-windows-close-with-the-dialog--01-two-chart-windows-open.png",
+        "expense-chart--chart-windows-close-with-the-dialog--02-dialog-and-chart-windows-closed.png"
+      ]
+    },
+    "expense-chart / Cost change updates the bar": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:11:12.6632064Z",
+      "VideoOffsetSeconds": 179.8125466,
+      "Screenshots": [
+        "expense-chart--cost-change-updates-the-bar--01-taxi-bar-at-70.png",
+        "expense-chart--cost-change-updates-the-bar--02-taxi-bar-at-20.png"
+      ]
+    },
+    "expense-chart / Open and close the chart window": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:10:50.9590107Z",
+      "VideoOffsetSeconds": 158.1081407,
+      "Screenshots": [
+        "expense-chart--open-and-close-the-chart-window--01-chart-window-open.png",
+        "expense-chart--open-and-close-the-chart-window--02-closed-with-esc.png",
+        "expense-chart--open-and-close-the-chart-window--03-closed-with-the-close-button.png"
+      ]
+    },
+    "expense-chart / Preview reflects new items": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:10:42.7003499Z",
+      "VideoOffsetSeconds": 149.8496839,
+      "Screenshots": [
+        "expense-chart--preview-reflects-new-items--01-preview-with-five-bars.png",
+        "expense-chart--preview-reflects-new-items--02-preview-with-a-sixth-bar.png"
+      ]
+    },
+    "expense-line-items / Add a new expense row": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:11:46.1811319Z",
+      "VideoOffsetSeconds": 213.3304532,
+      "Screenshots": [
+        "expense-line-items--add-a-new-expense-row--01-new-row-added-and-focused.png"
+      ]
+    },
+    "expense-line-items / Delete a row": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:11.9053511Z",
+      "VideoOffsetSeconds": 239.0543127,
+      "Screenshots": [
+        "expense-line-items--delete-a-row--01-taxi-row-selected.png",
+        "expense-line-items--delete-a-row--02-taxi-row-deleted.png"
+      ]
+    },
+    "expense-line-items / Edit a description": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:11:53.8353574Z",
+      "VideoOffsetSeconds": 220.9845947,
+      "Screenshots": [
+        "expense-line-items--edit-a-description--01-editing-the-description.png",
+        "expense-line-items--edit-a-description--02-description-committed.png"
+      ]
+    },
+    "expense-line-items / Grid columns": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:11:38.7008676Z",
+      "VideoOffsetSeconds": 205.8500607,
+      "Screenshots": [
+        "expense-line-items--grid-columns--01-grid-columns.png"
+      ]
+    },
+    "expense-line-items / Initial grid contents": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:11:31.1548625Z",
+      "VideoOffsetSeconds": 198.3040098,
+      "Screenshots": [
+        "expense-line-items--initial-grid-contents--01-seed-line-items.png"
+      ]
+    },
+    "expense-line-items / Line item holds three fields": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:11:23.5991374Z",
+      "VideoOffsetSeconds": 190.7481478,
+      "Screenshots": [
+        "expense-line-items--line-item-holds-three-fields--01-first-row-of-the-grid.png"
+      ]
+    },
+    "expense-line-items / Non-numeric cost is rejected": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:03.327224Z",
+      "VideoOffsetSeconds": 230.4765131,
+      "Screenshots": [
+        "expense-line-items--non-numeric-cost-is-rejected--01-abc-in-a-cost-cell-marked-invalid.png"
+      ]
+    },
+    "expense-line-items / Sort by cost": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:20.3931413Z",
+      "VideoOffsetSeconds": 247.5424396,
+      "Screenshots": [
+        "expense-line-items--sort-by-cost--01-grid-sorted-by-cost.png"
+      ]
+    },
+    "expense-report-submission / Cancel after adding an expense": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:59.1519446Z",
+      "VideoOffsetSeconds": 286.3013179,
+      "Screenshots": [
+        "expense-report-submission--cancel-after-adding-an-expense--01-expense-added.png",
+        "expense-report-submission--cancel-after-adding-an-expense--02-reopened-with-six-items.png"
+      ]
+    },
+    "expense-report-submission / Press Enter in a read-only field": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:44.6078815Z",
+      "VideoOffsetSeconds": 271.7572662,
+      "Screenshots": [
+        "expense-report-submission--press-enter-in-a-read-only-field--01-focus-on-email-alias.png",
+        "expense-report-submission--press-enter-in-a-read-only-field--02-enter-ran-ok.png"
+      ]
+    },
+    "expense-report-submission / Press Enter on Add Expense": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:49.7938518Z",
+      "VideoOffsetSeconds": 276.9430283,
+      "Screenshots": [
+        "expense-report-submission--press-enter-on-add-expense--01-focus-on-add-expense.png",
+        "expense-report-submission--press-enter-on-add-expense--02-enter-added-a-row.png"
+      ]
+    },
+    "expense-report-submission / Reopen after OK": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:13:09.0684382Z",
+      "VideoOffsetSeconds": 296.2177773,
+      "Screenshots": [
+        "expense-report-submission--reopen-after-ok--01-same-line-items-after-reopening.png"
+      ]
+    },
+    "expense-report-submission / Submit a valid report": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:39.7348416Z",
+      "VideoOffsetSeconds": 266.8841868,
+      "Screenshots": [
+        "expense-report-submission--submit-a-valid-report--01-expense-report-created-message.png",
+        "expense-report-submission--submit-a-valid-report--02-dialog-closed.png"
+      ]
+    },
+    "expense-report-submission / Submit with an invalid cost": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:12:27.9510935Z",
+      "VideoOffsetSeconds": 255.1004368,
+      "Screenshots": [
+        "expense-report-submission--submit-with-an-invalid-cost--01-cost-cell-holds-abc.png",
+        "expense-report-submission--submit-with-an-invalid-cost--02-error-message.png",
+        "expense-report-submission--submit-with-an-invalid-cost--03-dialog-still-open.png"
+      ]
+    },
+    "expense-totals / Add an expense": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:13:56.2919654Z",
+      "VideoOffsetSeconds": 343.4413465,
+      "Screenshots": [
+        "expense-totals--add-an-expense--01-new-expense-and-the-total-still-shows-277.png"
+      ]
+    },
+    "expense-totals / Chart window follows the change": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:13:35.4646638Z",
+      "VideoOffsetSeconds": 322.614029,
+      "Screenshots": [
+        "expense-totals--chart-window-follows-the-change--01-chart-window-shows-277.png",
+        "expense-totals--chart-window-follows-the-change--02-hotel-costs-100.png"
+      ]
+    },
+    "expense-totals / Delete a row": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:13:46.5908176Z",
+      "VideoOffsetSeconds": 333.7401157,
+      "Screenshots": [
+        "expense-totals--delete-a-row--01-taxi-deleted-and-the-total-still-shows-277.png",
+        "expense-totals--delete-a-row--02-total-recalculated-without-taxi.png"
+      ]
+    },
+    "expense-totals / Edit a cost": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:13:26.740139Z",
+      "VideoOffsetSeconds": 313.8893375,
+      "Screenshots": [
+        "expense-totals--edit-a-cost--01-taxi-costs-80.png"
+      ]
+    },
+    "expense-totals / Total of seed data": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:13:19.3475798Z",
+      "VideoOffsetSeconds": 306.4969924,
+      "Screenshots": [
+        "expense-totals--total-of-seed-data--01-total-of-the-seed-data.png"
+      ]
+    },
+    "input-validation / Employee number uses fixed length": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:03.8555485Z",
+      "VideoOffsetSeconds": 351.00482,
+      "Screenshots": [
+        "input-validation--employee-number-uses-fixed-length--01-six-digits-marked-invalid.png"
+      ]
+    },
+    "ui-accessibility / Add an expense with the keyboard": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:16.3650133Z",
+      "VideoOffsetSeconds": 363.5142926,
+      "Screenshots": [
+        "ui-accessibility--add-an-expense-with-the-keyboard--01-expense-added-with-alt-e.png"
+      ]
+    },
+    "ui-accessibility / Cost center items are named": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:07.715475Z",
+      "VideoOffsetSeconds": 354.8647947,
+      "Screenshots": [
+        "ui-accessibility--cost-center-items-are-named--01-moving-through-the-cost-centers.png"
+      ]
+    },
+    "ui-accessibility / Hover over the create button": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:32.7622287Z",
+      "VideoOffsetSeconds": 379.9115335,
+      "Screenshots": [
+        "ui-accessibility--hover-over-the-create-button--01-tooltip-over-create-expense-report.png"
+      ]
+    },
+    "ui-accessibility / Invalid employee number": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:09.8941624Z",
+      "VideoOffsetSeconds": 357.0434518,
+      "Screenshots": [
+        "ui-accessibility--invalid-employee-number--01-employee-number-123.png"
+      ]
+    },
+    "ui-accessibility / Jump to the employee number": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:14.2280944Z",
+      "VideoOffsetSeconds": 361.3775159,
+      "Screenshots": [
+        "ui-accessibility--jump-to-the-employee-number--01-focus-moved-with-alt-n.png"
+      ]
+    },
+    "ui-accessibility / Open the File menu with the keyboard": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:12.1217746Z",
+      "VideoOffsetSeconds": 359.2710416,
+      "Screenshots": [
+        "ui-accessibility--open-the-file-menu-with-the-keyboard--01-file-menu-opened-with-alt-f.png"
+      ]
+    },
+    "ui-accessibility / Press Alt\u002BC in the dialog": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:24.3303042Z",
+      "VideoOffsetSeconds": 371.4796201,
+      "Screenshots": [
+        "ui-accessibility--press-alt-c-in-the-dialog--01-after-alt-c.png"
+      ]
+    },
+    "ui-accessibility / Screen reader reads the email field": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:06.0873002Z",
+      "VideoOffsetSeconds": 353.2345825,
+      "Screenshots": [
+        "ui-accessibility--screen-reader-reads-the-email-field--01-focus-on-the-email-field.png"
+      ]
+    },
+    "ui-accessibility / Wrap around the radio group": {
+      "RunId": "20261206-150812",
+      "StartedUtc": "2026-12-06T15:14:36.2091105Z",
+      "VideoOffsetSeconds": 383.3585093,
+      "Screenshots": [
+        "ui-accessibility--wrap-around-the-radio-group--01-vendor-has-focus.png",
+        "ui-accessibility--wrap-around-the-radio-group--02-after-right-arrow.png"
+      ]
+    }
+  }
+}

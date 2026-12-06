@@ -22,6 +22,13 @@ Run OpenSpec commands from `WPF/`, where the OpenSpec root lives.
     Walk the manual rows by hand.
   - `SpecCoverageTests` fails if a scenario in a spec, or in an open change's spec delta, has neither a test nor a row.
   - Filter: `--filter "Layer=model"`, `"Layer=window"`, `"Gap=true"`.
+- UI tests and the WPF baseline: `powershell -File scripts/Run-WpfUiBaseline.ps1`. `WPF/ExpenseItDemo.UiTests` starts the
+  real app and drives it with FlaUI (`Layer=ui`), so windows open and the keyboard is taken over for a few minutes. Keep
+  the screen unlocked and turn on Do Not Disturb first.
+  - Evidence goes to `EVIDENCE_DIR` (default `WPF/evidence/baseline`): one PNG per key step, `manifest.json`,
+    `report.html`, `testrun.pdf`, and `full-run.mp4`. The video is git-ignored; attach it to the PR by hand.
+  - ffmpeg is found through `FFMPEG_PATH`, then `PATH`. Without it the run has no video but still makes the PDF.
+  - A row tested in both layers reads `automated: window, ui` in `scenario-coverage.md`.
 - Test the Blazor app: `dotnet test re-write/ExpenseIt.Web.slnx` (build first). Add `-c Release` to build and test when the app is running locally, which locks `bin/Debug`. Same naming rule, layers `unit` (bUnit) and `e2e` (Playwright, headless Chromium against the built app).
   - Install Chromium once per machine: `powershell -File re-write/tests/ExpenseIt.Web.Tests/bin/Debug/net10.0/playwright.ps1 install chromium`.
   - `re-write/scenario-coverage.md` lists every scenario of each migrated capability as automated, manual, or `wpf-only`.
@@ -51,6 +58,8 @@ Migration order and per-screen loop: `docs/wpf-to-blazor-sequence.html`. Name ea
 - `WPF/ExpenseItDemo/`: the WPF app. Its views are `MainWindow`, `CreateExpenseReportDialogBox`, and `ViewChartWindow`.
   Its model is `ExpenseReport`, `LineItem`, and `LineItemCollection`. Its validation rules are in `Validation/`.
 - `WPF/ExpenseItDemo.Tests/`: characterization tests: `Harness/` (one STA app, `Seed.Reset()`), one class per capability.
+- `WPF/ExpenseItDemo.UiTests/`: FlaUI UI tests against the real exe: `Harness/` (app session, evidence, video), one class
+  per capability. `WPF/evidence/baseline/`: the committed WPF baseline.
 - `WPF/openspec/`: OpenSpec root. It holds `config.yaml`, `specs/<capability>/spec.md` (10 baseline capabilities), and `changes/`.
 - `WPF/system.md`: capability overview and known gaps. Read it before the specs.
 - `WPF/evals/`: vally evals that check `system.md` against the code. `results/` is git-ignored.
@@ -85,7 +94,8 @@ Ask first:
 Never:
 - Commit secrets. `.devcontainer/openspec-setup.env` is committed and must stay credential-free.
 - Push to `main`, force-push, or rewrite history.
-- Launch the WPF app to verify behavior. The user walks the spec scenarios by hand.
+- Launch the WPF app by hand to verify behavior. Only `WPF/ExpenseItDemo.UiTests` launches it, through its tests
+  or `scripts/Run-WpfUiBaseline.ps1`. The user walks the remaining manual scenarios by hand.
 - Edit generated files: `bin/`, `obj/`, `Properties/*.Designer.cs`.
 
 ## More detail, loaded only when needed
