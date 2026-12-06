@@ -40,8 +40,10 @@ gate on the ExpenseIt fixture.
 
 ### 3. Placeholder tests are skipped, not failing
 
-A `Skip = "FILL"` fact builds and keeps the project green while the agent works capability by capability. `-Check`
-treats any `Skip` on a scenario test as unfinished, so a skipped test can never pass the gate.
+A `Skip = "FILL"` fact builds while the agent works capability by capability, and the capability's own tests can go
+green one at a time. The coverage gate stays strict: it fails while any row is `FILL`, so CI never passes a half-done
+scaffold. `-Check` treats any `Skip` on a scenario test as unfinished and reports failing tests by name from a TRX
+log, one line each.
 
 ### 4. Spec mismatches stop, they do not get "fixed"
 
@@ -52,7 +54,15 @@ person decides (a spec change, as `add-characterization-tests` did in ExpenseIt)
 ### 5. Determinism and refusal
 
 UTF-8 without BOM, LF, no timestamps or absolute paths. Draft refuses (exit 1) when the test project, either docs
-file or the agent file exists, unless `-Force`; with `-Force` only files that still hold `FILL` are re-created.
+file or the agent file exists, unless `-Force`. With `-Force`, harness, gate and csproj are written only when missing,
+a class gets stubs appended only for scenarios with neither a test nor a filled matrix row, filled matrix rows are kept
+by key, and the agent files are re-written.
+
+### 6. Generic inputs
+
+The script runs on any WPF repo with OpenSpec specs, not only one prepared by the three earlier scripts. The inventory
+and the trace improve the result (startup project, `Gap` traits) but are optional; `-AppProject` settles a repo with
+several WPF apps. The test namespace follows the `App` class, not `RootNamespace`, which ExpenseIt shows can differ.
 
 ## Risks / Trade-offs
 

@@ -14,8 +14,11 @@ traits for the known bugs, across 9 capabilities and 77 scenarios. Every migrati
 
 - New script `scripts/New-WpfCharacterizationTests.ps1` (PowerShell 7.2+, one self-contained file, the same
   conventions as the three existing generators). Two modes, like `New-WpfBaselineSpecs.ps1`.
-  - **Draft** (`-Path <repo>`): needs the archived baseline (`openspec/specs/` not empty), `docs/wpf-inventory.json`,
-    `docs/system.md` and `docs/spec-trace.md`. It writes:
+  - **Draft** (`-Path <repo> [-AppProject <csproj>]`): generic for any WPF repo with OpenSpec specs (user's request,
+    2026-12-06). It needs `openspec/specs/` not empty. The app project comes from `-AppProject`, else
+    `docs/wpf-inventory.json`, else a scan for the one WPF `WinExe`/`Exe` project. `docs/spec-trace.md` is optional;
+    when present, its gap rows pre-set the `Gap` trait. The test namespace is the `App` class's namespace plus
+    `.Tests`, because a project's `RootNamespace` can differ from its code (ExpenseIt's does). It writes:
     - `<App>.Tests/<App>.Tests.csproj`: xUnit, `UseWPF`, the WPF project's target framework, a reference to the WPF
       project. The package versions are the ones this repo's `WPF/ExpenseItDemo.Tests` uses.
     - `<App>.Tests/Harness/`: `WpfApp.cs` (one STA `Application` per test process that loads resources and never
@@ -29,7 +32,9 @@ traits for the known bugs, across 9 capabilities and 77 scenarios. Every migrati
       `docs/spec-trace.md`) gets `[Trait("Gap", "true")]` already.
     - `<App>.Tests/scenario-coverage.md`: one row per scenario, status `FILL`.
     - `docs/characterization-testing.md` (the agent, for any agent) and `.github/agents/test-writer.agent.md` (the
-      same agent as a GitHub Copilot custom agent), from one rule text.
+      same agent as a GitHub Copilot custom agent), from one rule text, and a copy of the script in `scripts/`.
+    - `-Force` adds stubs and rows only for scenarios that have neither a test nor a filled row; it never rewrites
+      filled tests or rows.
   - **Check** (`-Path <repo> -Check`): the gate the agent runs until it passes. No `FILL` left in the test files or the
     matrix; no `Skip` left on a scenario test; every row is `automated: <layer>` or `manual`/`web-only` with a reason;
     every gap scenario in the trace has a `Gap=true` test or a manual row; `dotnet build -warnaserror` and
@@ -59,7 +64,8 @@ None. Process tooling only. `.openspec.yaml` sets `skip_specs: true`.
 - **Files**: `scripts/New-WpfCharacterizationTests.ps1` (new), `AGENTS.md` (one line).
 - **Dependencies**: none in this repo. The generated test project references `xunit`, `xunit.runner.visualstudio`
   and `Microsoft.NET.Test.Sdk` in the target repo; the PR names that as the target repo's decision.
-- **Tooling**: `pwsh` 7.2+, the .NET SDK of the target app (Windows, for `-Check`).
+- **Tooling**: `pwsh` 7.2+, the .NET SDK of the target app (Windows, for `-Check`). SDK-style apps on
+  `net6.0-windows` or later; older targets exit 2.
 - **Out of scope**: FlaUI UI tests and the evidence baseline (`Run-WpfUiBaseline.ps1` stays ExpenseIt-specific);
   `Seed.cs` generation; the web shell; changing the other three generators; running the agent on a second repo
   (the self-test uses an ExpenseIt fixture only).
