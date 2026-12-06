@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+# Process docs, a helper script and .gitignore only; no requirement changes.
+skip_specs: true

@@ -74,6 +74,8 @@ Stop the loop and report instead of guessing when:
 - The capability needs a decision that only a person can make: a new NuGet package, removing a capability
   (for example `edit-box-control`), fixing a known gap, or a behavior change the web doesn't force.
 - A delta would have to rename an existing scenario.
+- A merged PR never reached `blazor-rewrite` (the pre-flight check in step 1 of the skill). Land it first with a
+  cherry-pick PR, as `land-employee-directory` and `prepare-remaining-blazor-migrations` did.
 
 ## Capability order
 
@@ -85,17 +87,17 @@ Remaining, in dependency order:
 
 | Order | Change | Capabilities | Notes |
 |---|---|---|---|
-| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile, the Ctrl+K command bar in `application-shell` | Creates the Create Expense Report dialog as a modal overlay (D1) and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Cost uses `NumberRule` without a length, and still accepts negative numbers (gap 6). Adds the Ctrl+K command bar (D3). Build the dialog with one child component each for the totals, the OK/Cancel actions and the chart preview, so changes 5–7 edit separate files |
-| 5 | `migrate-expense-totals-to-blazor-web` | `expense-totals` | Keep the stale-total gap (gap 2) |
-| 6 | `migrate-expense-report-submission-to-blazor-web` | `expense-report-submission` | OK and Cancel. Cancel doesn't roll back (gap 3) |
-| 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels. Preview only, no chart window (D2). The chart keeps following the grid's sort order (gap 10) |
-| 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. The access-key scheme is still open: see "Open: the access-key scheme" below. Its first task is the manual key check. Alt+V (View Chart) has no web target after D2. Keep gaps 7 and 8 |
+| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile, the Ctrl+K command bar in `application-shell` | Creates the Create Expense Report dialog as a modal overlay (D1) and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Cost uses `NumberRule` without a length, and still accepts negative numbers (gap 6). Adds the Ctrl+K command bar (D3). Builds `CreateExpenseReportDialog` with the profile, the grid and Add Expense only, no empty placeholders ("no spec, no code"). Until change 6, Esc and the overlay's close button close it (D1) |
+| 5 | `migrate-expense-totals-to-blazor-web` | `expense-totals` | Adds `ExpenseTotals.razor` and one line in the dialog. Keep the stale-total gap (gap 2) |
+| 6 | `migrate-expense-report-submission-to-blazor-web` | `expense-report-submission` | Adds `ReportActions.razor` (OK and Cancel) and one line in the dialog. Cancel doesn't roll back (gap 3) |
+| 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Adds `ChartPreview.razor` and one line in the dialog. Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels. Preview only, no chart window; the View Chart button is disabled (D2). The chart keeps following the grid's sort order (gap 10) |
+| 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | No access keys in the web app (D5): access-key scenarios become `wpf-only`, Ctrl+K gets "Go to ..." and "Add Expense" commands. Keep gap 7 (gap 8 stays on the desktop) |
 | - | `remove-edit-box-control` ([#4](https://github.com/dertnius/OpenspecV1/pull/4)) | `edit-box-control` | Decided 2026-12-06: removed, not migrated. The library was unused. Nothing left to migrate |
 
 ### Decisions for the remaining changes
 
 Decided by the user on 2026-12-06. Apply them as written: they are not open questions, and a change must not reopen
-them. Only the access-key scheme for `ui-accessibility` is still open (see "Open: the access-key scheme" below).
+them. D5 was approved with `prepare-remaining-blazor-migrations` (see "Why D5" below).
 
 | # | Decision | Effect on the specs and the web app |
 |---|---|---|
@@ -103,8 +105,9 @@ them. Only the access-key scheme for `ui-accessibility` is still open (see "Open
 | D2 | **No chart windows in the web app. The chart preview stays.** In the web app, the preview is shown on a View Chart button that is **disabled, with the tooltip "Not available in the web app"** (the same pattern the shell used for Create before migration) | `expense-chart` gets a delta: reword the "Chart window" requirement as "On the desktop, ...", and add a web scenario for the disabled button. "Open and close the chart window" and "Chart windows close with the dialog" become `wpf-only` rows with the reason "no chart windows in the web app" |
 | D3 | **Ctrl+K opens a command bar** (like VS Code's command palette) with **Create Expense Report** as a command. Browsers reserve Ctrl+N, and the desktop shortcut Ctrl+Shift+C opens DevTools | Built from MudBlazor parts (`MudDialog` with `MudAutocomplete` or `MudList`), no new package. The `application-shell` delta keeps the scenario "Open the dialog with the keyboard shortcut" (Ctrl+Shift+C) as a `wpf-only` row and adds web scenarios, for example "Open the command bar with Ctrl+K" and "Create Expense Report from the command bar", each marked `web-only` in the WPF matrix |
 | D4 | **Keep every known gap.** The web app rebuilds them as the specs pin them. A fix is its own change, for both apps | Gaps from `WPF/system.md`: 2 (Delete leaves the total stale) in `expense-totals`; 3 (Cancel doesn't undo edits) in `expense-report-submission`; 6 (negative costs accepted) in `expense-line-items`; 7 (validation message not visible) and 8 (Alt+C used twice in the dialog) in `ui-accessibility`; 10 (the chart follows the grid's sort order) in `expense-chart`. Gap 7 is already rebuilt on the main screen by `migrate-employee-profile-to-blazor-web` (red outline, empty helper line, tooltip shows the hint, not the message). The dialog's fields follow the same pattern |
+| D5 | **No access keys in the web app** (option D below). Keyboard users reach every control with Tab, and the Ctrl+K command bar (D3) gets commands for the access keys' targets, for example "Go to Employee Number" and "Add Expense" | `ui-accessibility` gets a delta: the access-key requirements say "On the desktop, ...". Their scenarios, "Press Alt+C in the dialog" (gap 8) and Alt+V become `wpf-only` rows with the reason "no access keys in the web app (D5)". New command scenarios are `web-only` in the WPF matrix |
 
-### Open: the access-key scheme
+### Why D5: the access-key scheme
 
 The `ui-accessibility` spec pins Alt+letter access keys: on the main screen F, H, E, N, C, M and R, plus C, X and A
 inside the menus; in the dialog A, N, C (twice, gap 8), E, V, O; in the chart window C. Browsers see a key before the
@@ -117,18 +120,11 @@ no browser menu, so it can't show which keys the browser keeps.
 | A | Same Alt+letters, caught by a page-level key handler | None if every key reaches the page | Rebuilt as is |
 | B | HTML `accesskey` attribute | Reword to "the browser's access-key modifier" | Differs per browser |
 | C | Alt+Shift+letter in the web app | Delta: "In the web app, Alt+Shift+..." | Rebuilt with Alt+Shift+C |
-| D | No access keys in the web app: Tab order plus Ctrl+K commands (D3) such as "Go to Employee Number" and "Add Expense" | Access-key scenarios become `wpf-only`; new command scenarios | `wpf-only` |
+| **D** | **No access keys in the web app: Tab order plus Ctrl+K commands (D3)** | Access-key scenarios become `wpf-only`; new command scenarios | `wpf-only` |
 
-The change `migrate-ui-accessibility-to-blazor-web` starts with this as **task 1.1, before any spec delta**:
-
-- [ ] 1.1 Manual key check, by a person: open a test page with a `keydown` handler that calls `preventDefault()` and
-  logs the key, in Chrome and Edge on Windows. Press Alt plus each of A, C, E, F, H, M, N, O, R, V, X. Record per
-  browser which keys reach the page and which the browser keeps. Put the table in the change's `design.md`.
-- [ ] 1.2 Choose with the user: **A** if every key reaches the page in both browsers, **C** if F or E (or any other)
-  stays with the browser, **D** if the user prefers the command bar. B only if the user accepts a different modifier
-  per browser. Record the choice as decision D5 in this document.
-
-Until D5 is recorded, the agent stops after task 1.1 and reports the table (a stop condition).
+A, B and C depend on which Alt keys Chrome and Edge keep, and only a person at a real browser can see that. The user
+does not run manual checks, so D was chosen: it is the only option whose every web scenario a headless e2e test can
+prove. Change 8 needs no key check by a person and starts directly with its delta.
 
 ## Lessons from the first three changes
 
@@ -136,7 +132,7 @@ Each of these cost a retry in the first run. An unattended loop must handle them
 
 | Trap | Rule |
 |---|---|
-| `git add -A` swept in editor files (`re-write/.vscode/`) and `WPF/EditBoxControlLibrary/Properties/Resources.Designer.cs`, which the WPF build regenerates | Stage explicit paths only. Before committing, run `git checkout -- WPF/EditBoxControlLibrary/Properties/Resources.Designer.cs` if it shows as modified |
+| `git add -A` swept in editor files (`re-write/.vscode/`) and a `Properties/Resources.Designer.cs` that the WPF build regenerates | Stage explicit paths only. Before committing, restore any tracked `Properties/*.Designer.cs` the build modified (`git checkout -- <file>`) |
 | A developer running the app (`dotnet run`) locks `bin/Debug` and the build fails | Build and test the web app with `-c Release`. The e2e fixture starts the build of the same configuration |
 | A relative `EVIDENCE_DIR` resolved against the test host's folder | The harness resolves it against the repo root. Pass `re-write/evidence/<change>` |
 | bUnit failed to dispose MudBlazor services (async only) | Hold a `BunitContext` in the test class and dispose it in `IAsyncLifetime.DisposeAsync` |
@@ -160,35 +156,54 @@ from `WPF/`:
 /migrate-capability-to-blazor expense-line-items
 ```
 
-### The loop
+### The run plan: one headless run per capability
 
-Let the agent pace itself until the goal holds:
-
-```text
-/loop /migrate-capability-to-blazor next
-```
-
-Each turn runs one iteration (`next` picks the first capability in the order above without web rows) and ends with
-the PR link. The loop ends when no capability is left, or on a stop condition.
-
-Headless, for CI or a scheduled run, with cost and token usage in the JSON result:
+The remaining five changes run headless, one at a time and in the order above, change 4 first. From the repo root:
 
 ```bash
-cd WPF
-claude -p "/migrate-capability-to-blazor next" --output-format json > ../loop-run.json
-# loop-run.json has total_cost_usd, usage (input/output/cache tokens), num_turns and duration_ms
+scripts/run-migration.sh expense-line-items
+# after its PR is up: expense-totals, expense-report-submission, expense-chart, ui-accessibility
 ```
 
-Permissions the loop needs without prompts (add them to `.claude/settings.json` only after review):
-`Bash(openspec *)`, `Bash("/c/Program Files/dotnet/dotnet.exe" *)`, `Bash(git checkout *)`, `Bash(git add *)`,
-`Bash(git commit *)`, `Bash(git push -u origin migrate-*)`, `Bash(gh pr create *)`, and the file tools in `re-write/`
-and `WPF/openspec/changes/`. Never allow `git push --force` or pushes to `main`.
+The wrapper:
+
+1. Runs `claude -p "/migrate-capability-to-blazor <cap>" --output-format json` from `WPF/`, writing the result to
+   `loop-run-<cap>.json` (git-ignored). Each run starts with a fresh context.
+2. Passes the permissions on the command line: `--allowedTools` for what the skill runs (`openspec`, `dotnet`, git
+   checkout/add/commit/fetch, `git push -u origin migrate-*`, `gh pr create/list/view`, the wiki clone and push, and
+   the file tools), and `--disallowedTools` for force-push, pushes to `main`, `git reset --hard` and `gh pr merge`.
+   Nothing is written to `.claude/settings.json`. A command outside the list fails the run instead of hanging it.
+3. After `claude` exits, posts a **"Run cost" comment** on the change's PR (cost in USD, input, output, cache read and
+   cache write tokens, turns, duration, succeeded or failed) and adds the same numbers to the "Run cost" table on the
+   wiki page "Blazor-Migration". A failed run is reported too, and the script exits non-zero so a calling loop stops.
+
+`scripts/run-migration.sh --report-only <result.json> <cap>` prints the comment for a result file without posting it.
+
+Interactive alternative, for a single capability while watching: `/loop /migrate-capability-to-blazor next` in
+Claude Code from `WPF/`. Each turn runs one iteration (`next` picks the first capability in the order above without
+web rows). Its cost is only visible per session, with `/cost`.
 
 ### Cost tracking
 
-- Interactive: type `/cost` at the end of a session for the token count and cost of that session.
-- Headless: read `total_cost_usd` and `usage` from the `--output-format json` result, one per iteration.
-- Record each iteration's numbers in the wiki row next to the PR, so cost per capability is visible over time.
+- Each migration PR gets its exact cost as a comment from `scripts/run-migration.sh`, next to the evidence in its body.
+- The wiki's "Run cost" table holds one row per change, so cost per capability is visible over time.
+- The agent cannot read its own token counter: its PR body and final report carry no cost figure.
+
+### Merging the stack
+
+The agent never merges. The user reviews the stacked PRs together, then merges them bottom up with:
+
+```bash
+scripts/merge-stack.sh <pr-of-change-4> <pr-of-change-5> ...
+```
+
+For each PR the script merges `blazor-rewrite` into the PR branch (a normal merge and push), retargets the PR to
+`blazor-rewrite`, squash-merges it, and checks that the squash commit is on `blazor-rewrite`. It stops at the first
+problem. Retargeting first matters: GitHub never deletes a branch that an open PR uses as its base, so it never
+retargets the child either, and the child would merge into a dead branch (as PR #6 did).
+
+Review fixes in the middle of the stack: commit the fix on that PR's branch, then merge the branch upward into each
+branch above it and push normally. Never rebase a pushed branch (no force-push).
 
 ## Evidence that a migration works
 
