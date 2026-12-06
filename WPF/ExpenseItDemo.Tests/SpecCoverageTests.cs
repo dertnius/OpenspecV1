@@ -19,6 +19,7 @@ namespace ExpenseItDemo.Tests
     public class SpecCoverageTests
     {
         private static readonly Regex ScenarioHeading = new Regex(@"^#### Scenario:\s*(.+?)\s*$", RegexOptions.Multiline);
+        private static readonly Regex RequirementHeading = new Regex(@"^### Requirement:\s*(.+?)\s*$");
 
         private readonly ITestOutputHelper _output;
 
@@ -32,9 +33,11 @@ namespace ExpenseItDemo.Tests
         {
             var wpfRoot = FindWpfRoot();
             // Main specs plus the spec deltas of open (not archived) changes, so a scenario a change adds can be
-            // tested before the change is archived.
-            var scenarios = ReadSpecScenarios(Path.Combine(wpfRoot, "openspec", "specs"))
-                .Concat(OpenChangeSpecDirs(wpfRoot).SelectMany(ReadSpecScenarios))
+            // tested before the change is archived. Scenarios of requirements that an open change REMOVES are dropped,
+            // so their tests can go in the same change.
+            var removed = RemovedRequirements(OpenChangeSpecDirs(wpfRoot));
+            var scenarios = ReadSpecScenarios(Path.Combine(wpfRoot, "openspec", "specs"), removed)
+                .Concat(OpenChangeSpecDirs(wpfRoot).SelectMany(d => ReadSpecScenarios(d, removed)))
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
             var automated = AutomatedScenarios();
@@ -139,7 +142,11 @@ namespace ExpenseItDemo.Tests
                 .Where(Directory.Exists);
         }
 
-        private static List<string> ReadSpecScenarios(string specsDir)
+        /// <summary>
+        ///     Collects "capability / Scenario" for every scenario, skipping those under a requirement in
+        ///     <paramref name="removed" /> ("capability / Requirement").
+        /// </summary>
+        private static List<string> ReadSpecScenarios(string specsDir, HashSet<string> removed)
         {
             return Directory.GetDirectories(specsDir)
                 .Where(d => File.Exists(Path.Combine(d, "spec.md")))
@@ -147,10 +154,51 @@ namespace ExpenseItDemo.Tests
                 .SelectMany(dir =>
                 {
                     var capability = Path.GetFileName(dir);
-                    var text = File.ReadAllText(Path.Combine(dir, "spec.md"));
-                    return ScenarioHeading.Matches(text).Select(m => $"{capability} / {m.Groups[1].Value}");
+                    var result = new List<string>();
+                    string requirement = null;
+                    foreach (var line in File.ReadLines(Path.Combine(dir, "spec.md")))
+                    {
+                        var req = RequirementHeading.Match(line);
+                        if (req.Success)
+                        {
+                            requirement = req.Groups[1].Value;
+                            continue;
+                        }
+
+                        var scenario = ScenarioHeading.Match(line);
+                        if (scenario.Success && !removed.Contains($"{capability} / {requirement}"))
+                        {
+                            result.Add($"{capability} / {scenario.Groups[1].Value}");
+                        }
+                    }
+
+                    return result;
                 })
                 .ToList();
+        }
+
+        /// <summary>"capability / Requirement" for each requirement under "## REMOVED Requirements" in an open change.</summary>
+        private static HashSet<string> RemovedRequirements(IEnumerable<string> changeSpecDirs)
+        {
+            var removed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var specFile in changeSpecDirs.SelectMany(d => Directory.GetFiles(d, "spec.md", SearchOption.AllDirectories)))
+            {
+                var capability = Path.GetFileName(Path.GetDirectoryName(specFile));
+                var inRemoved = false;
+                foreach (var line in File.ReadLines(specFile))
+                {
+                    if (line.StartsWith("## ", StringComparison.Ordinal))
+                    {
+                        inRemoved = line.Trim() == "## REMOVED Requirements";
+                    }
+                    else if (inRemoved && RequirementHeading.Match(line) is { Success: true } m)
+                    {
+                        removed.Add($"{capability} / {m.Groups[1].Value}");
+                    }
+                }
+            }
+
+            return removed;
         }
 
         private static IEnumerable<MethodInfo> FactMethods()

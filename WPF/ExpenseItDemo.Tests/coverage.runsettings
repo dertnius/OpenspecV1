@@ -10,7 +10,6 @@
             <ModulePaths>
               <Include>
                 <ModulePath>.*ExpenseIt9\.dll$</ModulePath>
-                <ModulePath>.*EditBoxControlLibrary\.dll$</ModulePath>
               </Include>
             </ModulePaths>
           </CodeCoverage>
