@@ -129,7 +129,7 @@ It has no specs, no tests and no evals.
   - one drafted spec.
 
   Verify: all green, with test counts unchanged from `blazor-rewrite`.
-- [ ] 5.3 Stage explicit paths, commit, push with `git push -u origin add-wpf-baseline-spec-generator`, and open the
+- [x] 5.3 Stage explicit paths, commit, push with `git push -u origin add-wpf-baseline-spec-generator`, and open the
   PR against `blazor-rewrite`. The body links the change folder and lists the manual checks: the Linux run, and a
   person reading the drafted specs.
   Verify: the PR is open with base `blazor-rewrite`.
