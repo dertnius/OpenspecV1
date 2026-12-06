@@ -218,8 +218,13 @@ function Test-SourceMatch([string] $File, [string] $Source) {
     if (-not $s -or $s -notmatch '[A-Za-z0-9]') { return $false }
     return ($File -like $s -or $File -like "*/$s")
 }
+function Get-CandidateCapabilities($Item) {
+    return , @($caps | Where-Object { $c = $_; @($c.sources | Where-Object { Test-SourceMatch $Item.file $_ }).Count -gt 0 } | ForEach-Object { $_.id })
+}
+# Pre-assigned only when exactly one capability lists the evidence file; a shared file (App.xaml) stays FILL.
 function Get-PreCapability($Item) {
-    foreach ($c in $caps) { foreach ($s in $c.sources) { if (Test-SourceMatch $Item.file $s) { return $c.id } } }
+    $cands = Get-CandidateCapabilities $Item
+    if ($cands.Count -eq 1) { return $cands[0] }
     return 'FILL'
 }
 
@@ -236,8 +241,14 @@ $CoreRules = @(
     'Be exact where a test will check: seed values, messages, keys, sizes, which window opens and whether it is modal.'
     'Put text the user sees (titles, labels, messages) in double quotes, exactly as shown, even when it equals a class name; -Check does not lint quoted text.'
     'Scenario headings are unique within a spec and stable: tests are matched to them by name. Do not rename one later without a change.'
-    'What the code does not settle goes to "## Open questions" in the change''s `proposal.md`, never into a guessed scenario.'
-    'Replace personal data in seed values (real names, emails, numbers) with placeholders.'
+    'Place each requirement in the capability whose `docs/system.md` section describes it, not by the file it lives in. A pre-filled trace capability is a hint; correct it when the section says otherwise.'
+    'For data shown in more than one place, state how each view reacts when an item is added, removed, edited and when a list is sorted.'
+    'For each editable field, state what it accepts and what happens to the stored value when input is rejected.'
+    'For a key whose effect depends on a mode (editing a cell or navigating), state the mode in the scenario.'
+    'When a requirement says "every" or "all", list the elements or check each one in the code.'
+    'Every testable SHALL clause gets a scenario; drop a clause you cannot illustrate.'
+    'What the code does not settle goes to "## Open questions" in the change''s `proposal.md`, never into a guessed scenario. A documented framework default may be specified; behavior that depends on event-handler order or on rendering may not.'
+    'Fictional sample data shipped in the app stays verbatim; replace only real people''s data (names, emails, numbers) with placeholders.'
 )
 $Never = @(
     'Never archive the change, write tests or application code, or run, build or launch the app.'
@@ -248,6 +259,7 @@ $Loop = @(
     "Work one capability at a time, in the order of the capability map: replace the FILL skeleton in ``$ChangeRel/specs/<capability>/spec.md`` with its requirements."
     'Fill that capability''s rows in `docs/spec-trace.md`: Capability, the exact `### Requirement:` heading text, the exact `#### Scenario:` heading text. Use `n/a` in Requirement only with a reason in Note.'
     "Run ``$CheckCmd`` and fix every line it reports. Repeat until it exits 0."
+    "Tick the capability's task in ``$ChangeRel/tasks.md`` once the check reports nothing for it."
 )
 $Done = "Done means ``$CheckCmd`` exits 0. Then stop: a person reviews the change and archives it, which creates the main specs."
 
@@ -572,6 +584,8 @@ The system SHALL FILL.
 $old = Read-Trace $TracePath
 $rows = foreach ($it in $items) {
     $cap = Get-PreCapability $it; $req = 'FILL'; $scn = 'FILL'; $note = ''
+    $cands = Get-CandidateCapabilities $it
+    if ($cands.Count -gt 1) { $note = "candidates: $($cands -join ', ')" }
     if ($old.Contains($it.key)) {
         $o = $old[$it.key]
         if ($o.capability -and $o.capability -ne 'FILL') { $cap = $o.capability }

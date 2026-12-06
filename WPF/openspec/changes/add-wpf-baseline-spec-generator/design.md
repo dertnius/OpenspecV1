@@ -92,8 +92,10 @@ See proposal.md - Why. Facts that shape the approach:
   - `view:<name>`, `command:<name>`, `menu:<view>/<path>`, `rule:<name>`, `data:<key>`;
   - `accesskey:<view>/Alt+<key>` (duplicates only);
   - `hint:<kind>:<file>:<line>`, `gap:<n>` (the `system.md` gap number).
-- **Capability is pre-filled** when the item's evidence file appears in exactly one capability's sources, or in
-  several (the first in map order wins). Otherwise it is `FILL`.
+- **Capability is pre-filled** only when the item's evidence file appears in exactly one capability's sources.
+  Otherwise it is `FILL`, and when several capabilities list the file, Note names them as candidates. The first plan,
+  "first in map order wins", sent every `App.xaml` data provider to `application-shell` in the self-test. The drafter
+  followed that hint and left `employee-directory` without its data (task 4.2).
 - **Requirement and Scenario** hold the exact heading text from the drafted spec.
 - **`n/a`** in Requirement is allowed only with a non-empty Note (for example "developer tool, not migrated").
   `-Check` reports these rows as "not specified" without failing, so the reviewer sees each one.
@@ -137,7 +139,18 @@ Its sections:
   - scenario headings are unique within a spec and stable, because tests match them;
   - one capability per spec;
   - what the code doesn't settle goes to "Open questions" in the change's `proposal.md`;
-  - replace personal data in seed values with placeholders.
+  - replace personal data in seed values with placeholders;
+  - added after the self-test review (task 4.2):
+    - user-visible text goes in double quotes, and `-Check` doesn't lint quoted text;
+    - a requirement goes in the capability whose `system.md` section describes it;
+    - for shared data, the spec states how each view reacts to add, remove, edit and sort;
+    - for each editable field, what it accepts and what a rejection leaves stored;
+    - every testable SHALL clause has a scenario;
+    - a documented framework default may be specified; behavior that depends on handler order or rendering may not;
+    - a key that depends on a mode (editing or navigating) names the mode;
+    - "every" or "all" lists the elements;
+    - fictional sample data stays verbatim, and only real people's data is replaced;
+    - the loop ticks the capability's task in the baseline `tasks.md`.
 - **Loop:** per capability, draft, fill the trace rows, run `-Check`, fix. Commit when `-Check` exits 0.
 - **Size:** aim for 3 to 8 requirements per capability and 1 to 3 scenarios per requirement. ExpenseIt averages 5.5
   and 1.5.

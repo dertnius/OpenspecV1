@@ -98,7 +98,7 @@ It has no specs, no tests and no evals.
   PR: requirement count, scenario count, open questions, model, duration, and the premium requests or tokens Copilot
   reports. If the run stops early, resume it with the same command, because the loop works per capability. If it
   can't finish, the task stays open and the PR says why.
-- [ ] 4.2 Compare the blind draft with the hand-written specs in `WPF/openspec/specs/`, using a separate Claude
+- [x] 4.2 Compare the blind draft with the hand-written specs in `WPF/openspec/specs/`, using a separate Claude
   reviewer subagent that is given both sets and no conclusion. (Copilot chose `claude-sonnet-5.5` for the draft, so the
   reviewer is a different model, Opus 5.5, but the same family.) For each hand-written requirement it gives covered, partly or
   missing. For each drafted scenario it gives correct, wrong or unverifiable. It also lists the gaps that were kept as
@@ -117,7 +117,7 @@ It has no specs, no tests and no evals.
 - [x] 5.1 Add one line under Commands in `AGENTS.md` that names `scripts/New-WpfBaselineSpecs.ps1`, its two modes,
   and the agent (`docs/spec-drafting.md`, or `copilot --agent spec-drafter`).
   Verify: `Select-String -Path AGENTS.md -Pattern New-WpfBaselineSpecs` finds one line.
-- [ ] 5.2 Run the gates:
+- [x] 5.2 Run the gates:
   - `openspec validate add-wpf-baseline-spec-generator --strict` and `openspec validate --specs --strict`;
   - the WPF build and tests;
   - the web build and tests (Release).
