@@ -1,0 +1,41 @@
+@inherits LayoutComponentBase
+@inject IDialogService DialogService
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1" Dense="true" Color="Color.Primary">
+        <MudText Typo="Typo.h6" HtmlTag="h1" Class="mr-6">ExpenseIt Standalone</MudText>
+        <nav aria-label="Expense It Demo" class="d-flex">
+            <MudMenu Label="File" Color="Color.Inherit" data-testid="menu-file">
+                <MudMenuItem Label="Create Expense Report..." Disabled="@(!MigrationStatus.CreateExpenseReportDialog)" />
+            </MudMenu>
+            <MudMenu Label="Help" Color="Color.Inherit" data-testid="menu-help">
+                <MudMenuItem Label="About ExpenseIt Standalone" OnClick="ShowAbout" />
+            </MudMenu>
+        </nav>
+    </MudAppBar>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Medium" Class="pt-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    public const string AboutTitle = "ExpenseIt Standalone";
+    public const string AboutText = "ExpenseIt Standalone Sample Application, by the WPF SDK";
+
+    // Not awaited: MudMenuItem closes its menu only after OnClick returns, and the message box task completes
+    // only when the user clicks OK. Awaiting it would leave the Help menu open behind the message.
+    private void ShowAbout() => _ = DialogService.ShowMessageBoxAsync(AboutTitle, AboutText, yesText: "OK");
+}

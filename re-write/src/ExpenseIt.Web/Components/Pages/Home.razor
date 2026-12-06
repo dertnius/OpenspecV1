@@ -1,0 +1,19 @@
+@page "/"
+
+<PageTitle>ExpenseIt Standalone</PageTitle>
+
+<MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-4">
+    <MudTooltip Text="@CreateTooltip">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   Disabled="@(!MigrationStatus.CreateExpenseReportDialog)"
+                   data-testid="create-expense-report">
+            Create Expense Report
+        </MudButton>
+    </MudTooltip>
+</MudStack>
+
+@code {
+    private static string CreateTooltip => MigrationStatus.CreateExpenseReportDialog
+        ? "Opens a dialog for creating expense report"
+        : MigrationStatus.NotMigratedTooltip;
+}
