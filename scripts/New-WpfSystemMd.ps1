@@ -201,8 +201,9 @@ foreach ($proj in ($files | Where-Object { $_ -like '*.csproj' })) {
             outputType    = & $get 'OutputType' 'Library'
             assemblyName  = & $get 'AssemblyName' $name
             rootNamespace = & $get 'RootNamespace' $name
-            targetFramework = & $get 'TargetFrameworks?' '<tfm>'
-            useWpf        = [bool]($xml -match '(?i)<UseWPF>\s*true\s*</UseWPF>')
+            targetFramework = & $get 'TargetFrameworks?' (& $get 'TargetFrameworkVersion' '<tfm>')
+            # SDK style: <UseWPF>. Legacy .NET Framework: the WPF project type GUID or a PresentationFramework reference.
+            useWpf        = [bool]($xml -match '(?i)<UseWPF>\s*true\s*</UseWPF>|60dc8134-eba5-43b8-bcc9-bb4bc16c2548|<Reference\s+Include="PresentationFramework\b')
             testFramework = $fw
             references    = @()
             _full         = $proj
@@ -219,7 +220,7 @@ foreach ($p in $projects) {
 $projects = Sort-ByFileLine $projects
 $apps = @($projects | Where-Object { $_.useWpf -and -not $_.testFramework })
 if ($apps.Count -eq 0) {
-    Write-Fail "No WPF project found under $Root (no *.csproj with <UseWPF>true</UseWPF> outside test projects)." 2
+    Write-Fail "No WPF project found under $Root (no *.csproj outside test projects with <UseWPF>true</UseWPF>, the WPF project type GUID, or a PresentationFramework reference)." 2
 }
 $testDirs = @($projects | Where-Object { $_.testFramework } | ForEach-Object { $_._dir })
 
@@ -512,9 +513,13 @@ if ($appXaml) {
     }
 }
 if (-not $startup) {
+    # The Application class: x:Class of App.xaml (its code-behind often omits the base class), or ": Application".
+    $appClasses = @(foreach ($f in $docs.Keys) {
+            if ($docs[$f].Root.Name.LocalName -eq 'Application') { $c = Get-XAttr $docs[$f].Root 'Class'; if ($c) { ($c -split '\.')[-1] } }
+        })
     foreach ($f in $csFiles) {
         $t = Get-Text $f
-        if ($t -notmatch ':\s*(System\.Windows\.)?Application\b') { continue }
+        if ($t -notmatch ':\s*(System\.Windows\.)?Application\b' -and $appClasses -notcontains (Get-ClassOf $f)) { continue }
         foreach ($m in [regex]::Matches($t, '(?:new\s+(\w+)\s*[({]|Get(?:Required)?Service<(\w+)>)')) {
             $n = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
             if ($viewNames -contains $n) {
@@ -551,6 +556,14 @@ foreach ($f in $csFiles) {
         $hit = $views | Where-Object { $_.name -eq $type -or [IO.Path]::GetFileNameWithoutExtension($_.file) -eq $type } | Select-Object -First 1
         if (-not $hit) { continue }
         $navigation.Add([pscustomobject]@{ from = $from; to = $hit.name; mode = 'navigate'; owner = $false; file = $rel[$f]; line = Get-LineAt $t $m.Index })
+    }
+    # A view created here but shown elsewhere (factory, window holder, DI): record that it is created.
+    foreach ($m in [regex]::Matches($t, '\bnew\s+(\w+)\s*[({]')) {
+        $type = $m.Groups[1].Value
+        if ($viewNames -notcontains $type -or $type -eq $from) { continue }
+        $line = Get-LineAt $t $m.Index
+        if ($navigation | Where-Object { $_.file -eq $rel[$f] -and $_.to -eq $type -and $_.line -eq $line }) { continue }
+        $navigation.Add([pscustomobject]@{ from = $from; to = $type; mode = 'created'; owner = [bool]($t.Substring($m.Index, [Math]::Min(200, $t.Length - $m.Index)) -match '^[^;]*\bOwner\s*='); file = $rel[$f]; line = $line })
     }
 }
 foreach ($f in $docs.Keys) {
@@ -858,10 +871,21 @@ if ($dataProviders.Count -gt 0) {
         $box.Add("Data: $($d.key) ($($d.kind), $($d.count) records)$users")
     }
 }
-$mc = @($modelClasses | ForEach-Object { $_.name })
+$mc = Get-OrdinalSorted @($modelClasses | ForEach-Object { $_.name })
 if ($mc.Count -gt 0) { $box.Add(''); $box.Add("Model: $($mc -join ', ')") }
 if ($validationRules.Count -gt 0) { $box.Add("Validation: $(@($validationRules | ForEach-Object { $_.name }) -join ', ')") }
-$box = @($box | ForEach-Object { ConvertTo-Ascii $_ })
+# Wrap long lines at ", " so the box stays at most 100 columns wide; continuation lines are indented.
+$MaxBox = 96
+$box = @(foreach ($l in $box) {
+        $l = ConvertTo-Ascii $l
+        while ($l.Length -gt $MaxBox) {
+            $cut = $l.LastIndexOf(', ', $MaxBox - 1)
+            if ($cut -lt 10) { $cut = $MaxBox - 1 }
+            $l.Substring(0, $cut + 1).TrimEnd()
+            $l = '    ' + $l.Substring($cut + 1).TrimStart()
+        }
+        $l
+    })
 $w = ($box | Measure-Object -Property Length -Maximum).Maximum
 Add-Line '```'
 Add-Line ('+' + ('-' * ($w + 2)) + '+')

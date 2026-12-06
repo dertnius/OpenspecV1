@@ -41,22 +41,23 @@ Scratch output goes to `<scratchpad>/sysmd/<run>`, never into this repo's tree. 
 
 ## 3. Skeleton, fill instructions and eval
 
-- [ ] 3.1 Write `docs/system.md` from the inventory (design decision 4): sections in the order of `WPF/system.md`, the
+- [x] 3.1 Write `docs/system.md` from the inventory (design decision 4): sections in the order of `WPF/system.md`, the
   ASCII layout diagram, candidate capability rows, and the gap hints as possible gaps. Every hole is
   `<!-- FILL: ...; sources: ... -->` on its own line.
   Verify: with `-Path WPF`, the skeleton names every view, gesture, rule and provider found in 2.1 to 2.3; the
   candidate map contains `application-shell`, `input-validation` and `ui-accessibility`; `Select-String 'FILL:'` finds at
   least one hole per candidate capability; the file has no character above U+007F outside FILL comments. Write
   `<scratchpad>/sysmd/compare.md`, a side-by-side list of `WPF/system.md` facts the skeleton has and misses, for the PR.
-- [ ] 3.2 Write `docs/system-md-fill.md` with the rules of design decision 5.
+- [x] 3.2 Write `docs/system-md-fill.md` with the rules of design decision 5.
   Verify: the file names `wpf-inventory.json`, `file:line`, `FILL:`, "Unverified at runtime" and the placeholder rule
   for personal data; it contains no `ExpenseIt`.
-- [ ] 3.3 With `-Eval`, write `evals/system-md/eval.yaml` (design decision 6), and leave out a stimulus whose fact is
+- [x] 3.3 With `-Eval`, write `evals/system-md/eval.yaml` (design decision 6), and leave out a stimulus whose fact is
   missing.
-  Verify: with `-Path WPF -Eval`, the eval has six stimuli whose `output-contains` substrings are `MainWindow`,
-  `CreateExpenseReport`, `CreateExpenseReportDialogBox`, `EmailValidationRule`, `C`-duplicate wording, and `none`;
-  on the MVVM fixture, the key gesture stimulus is missing. `vally eval --eval-spec <out>/evals/system-md/eval.yaml
-  --dry-run` (or the vally parse step available) accepts the file.
+  Verify: with `-Path WPF -Eval`, the eval has six stimuli whose `output-contains` substrings are
+  `STARTUP=MainWindow`, `COMMAND=Create Expense Report` (the command's menu text, which a reader of the doc uses),
+  `MODAL=CreateExpenseReportDialogBox`, `EmailValidationRule`, `DUPLICATE=Alt+C` and `PERSISTENCE=none`; on the MVVM
+  fixture, the key gesture stimulus is missing. vally 0.22 has no dry-run (`vally lint` checks skills only), so the
+  file is validated by the real run in 3.4.
 - [ ] 3.4 Run the fill step once by hand against the `-Path WPF` output in scratch (an agent following
   `docs/system-md-fill.md`), then run the generated eval on it.
   Verify: `Select-String 'FILL:'` finds nothing in the filled file, and the vally run passes; record the result
