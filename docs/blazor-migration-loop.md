@@ -89,13 +89,13 @@ Remaining, in dependency order:
 | 5 | `migrate-expense-totals-to-blazor-web` | `expense-totals` | Keep the stale-total gap (gap 2) |
 | 6 | `migrate-expense-report-submission-to-blazor-web` | `expense-report-submission` | OK and Cancel. Cancel doesn't roll back (gap 3) |
 | 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels. Preview only, no chart window (D2). The chart keeps following the grid's sort order (gap 10) |
-| 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. The access-key scheme still needs a decision before the delta. Alt+V (View Chart) has no web target after D2. Keep gaps 7 and 8 |
+| 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. The access-key scheme is still open: see "Open: the access-key scheme" below. Its first task is the manual key check. Alt+V (View Chart) has no web target after D2. Keep gaps 7 and 8 |
 | - | `remove-edit-box-control` ([#4](https://github.com/dertnius/OpenspecV1/pull/4)) | `edit-box-control` | Decided 2026-12-06: removed, not migrated. The library was unused. Nothing left to migrate |
 
 ### Decisions for the remaining changes
 
 Decided by the user on 2026-12-06. Apply them as written: they are not open questions, and a change must not reopen
-them. Only the access-key scheme for `ui-accessibility` is still open (a stop condition until it is decided).
+them. Only the access-key scheme for `ui-accessibility` is still open (see "Open: the access-key scheme" below).
 
 | # | Decision | Effect on the specs and the web app |
 |---|---|---|
@@ -103,6 +103,32 @@ them. Only the access-key scheme for `ui-accessibility` is still open (a stop co
 | D2 | **No chart windows in the web app. The chart preview stays.** In the web app, the preview is shown on a View Chart button that is **disabled, with the tooltip "Not available in the web app"** (the same pattern the shell used for Create before migration) | `expense-chart` gets a delta: reword the "Chart window" requirement as "On the desktop, ...", and add a web scenario for the disabled button. "Open and close the chart window" and "Chart windows close with the dialog" become `wpf-only` rows with the reason "no chart windows in the web app" |
 | D3 | **Ctrl+K opens a command bar** (like VS Code's command palette) with **Create Expense Report** as a command. Browsers reserve Ctrl+N, and the desktop shortcut Ctrl+Shift+C opens DevTools | Built from MudBlazor parts (`MudDialog` with `MudAutocomplete` or `MudList`), no new package. The `application-shell` delta keeps the scenario "Open the dialog with the keyboard shortcut" (Ctrl+Shift+C) as a `wpf-only` row and adds web scenarios, for example "Open the command bar with Ctrl+K" and "Create Expense Report from the command bar", each marked `web-only` in the WPF matrix |
 | D4 | **Keep every known gap.** The web app rebuilds them as the specs pin them. A fix is its own change, for both apps | Gaps from `WPF/system.md`: 2 (Delete leaves the total stale) in `expense-totals`; 3 (Cancel doesn't undo edits) in `expense-report-submission`; 6 (negative costs accepted) in `expense-line-items`; 7 (validation message not visible) and 8 (Alt+C used twice in the dialog) in `ui-accessibility`; 10 (the chart follows the grid's sort order) in `expense-chart`. Gap 7 is already rebuilt on the main screen by `migrate-employee-profile-to-blazor-web` (red outline, empty helper line, tooltip shows the hint, not the message). The dialog's fields follow the same pattern |
+
+### Open: the access-key scheme
+
+The `ui-accessibility` spec pins Alt+letter access keys: on the main screen F, H, E, N, C, M and R, plus C, X and A
+inside the menus; in the dialog A, N, C (twice, gap 8), E, V, O; in the chart window C. Browsers see a key before the
+page does. On Windows, Chrome and Edge use some Alt+letters themselves (Alt+F and Alt+E open the browser menu), and the
+HTML `accesskey` modifier differs per browser (Alt in Chrome and Edge, Alt+Shift in Firefox). Headless Playwright has
+no browser menu, so it can't show which keys the browser keeps.
+
+| Option | Approach | Spec impact | Gap 8 (Alt+C twice) |
+|---|---|---|---|
+| A | Same Alt+letters, caught by a page-level key handler | None if every key reaches the page | Rebuilt as is |
+| B | HTML `accesskey` attribute | Reword to "the browser's access-key modifier" | Differs per browser |
+| C | Alt+Shift+letter in the web app | Delta: "In the web app, Alt+Shift+..." | Rebuilt with Alt+Shift+C |
+| D | No access keys in the web app: Tab order plus Ctrl+K commands (D3) such as "Go to Employee Number" and "Add Expense" | Access-key scenarios become `wpf-only`; new command scenarios | `wpf-only` |
+
+The change `migrate-ui-accessibility-to-blazor-web` starts with this as **task 1.1, before any spec delta**:
+
+- [ ] 1.1 Manual key check, by a person: open a test page with a `keydown` handler that calls `preventDefault()` and
+  logs the key, in Chrome and Edge on Windows. Press Alt plus each of A, C, E, F, H, M, N, O, R, V, X. Record per
+  browser which keys reach the page and which the browser keeps. Put the table in the change's `design.md`.
+- [ ] 1.2 Choose with the user: **A** if every key reaches the page in both browsers, **C** if F or E (or any other)
+  stays with the browser, **D** if the user prefers the command bar. B only if the user accepts a different modifier
+  per browser. Record the choice as decision D5 in this document.
+
+Until D5 is recorded, the agent stops after task 1.1 and reports the table (a stop condition).
 
 ## Lessons from the first three changes
 
