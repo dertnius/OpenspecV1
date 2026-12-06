@@ -49,6 +49,17 @@ namespace ExpenseItDemo.Tests
                 {
                     problems.Add($"Not in scenario-coverage.md: {scenario}");
                 }
+                else if (row.WebOnly)
+                {
+                    if (hasTest)
+                    {
+                        problems.Add($"Marked web-only but has a WPF test: {scenario}");
+                    }
+                    else if (string.IsNullOrWhiteSpace(row.Reason))
+                    {
+                        problems.Add($"Web-only without a reason: {scenario}");
+                    }
+                }
                 else if (row.Manual && hasTest)
                 {
                     problems.Add($"Marked manual but has a test: {scenario}");
@@ -81,12 +92,13 @@ namespace ExpenseItDemo.Tests
             var model = scenarios.Count(s => automated.TryGetValue(s, out var l) && l == "model");
             var window = scenarios.Count(s => automated.TryGetValue(s, out var l) && l == "window");
             var manual = scenarios.Count(s => matrix.TryGetValue(s, out var r) && r.Manual);
+            var webOnly = scenarios.Count(s => matrix.TryGetValue(s, out var r) && r.WebOnly);
             var gaps = GapScenarios();
 
             var sb = new StringBuilder();
             sb.AppendLine("# Scenario coverage report");
             sb.AppendLine();
-            sb.AppendLine($"Scenarios: {scenarios.Count}. Automated: {model + window} ({model} model, {window} window). Manual: {manual}. Pinned gaps: {gaps.Count}.");
+            sb.AppendLine($"Scenarios: {scenarios.Count}. Automated: {model + window} ({model} model, {window} window). Manual: {manual}. Web only: {webOnly}. Pinned gaps: {gaps.Count}.");
             sb.AppendLine();
             sb.AppendLine("| Capability | Automated | Manual | Total |");
             sb.AppendLine("|---|---|---|---|");
@@ -103,7 +115,9 @@ namespace ExpenseItDemo.Tests
             {
                 var status = automated.TryGetValue(s, out var layer)
                     ? $"automated: {layer}{(gaps.Contains(s) ? " (gap)" : "")}"
-                    : matrix.TryGetValue(s, out var row) && row.Manual ? $"manual: {row.Reason}" : "**uncovered**";
+                    : matrix.TryGetValue(s, out var row) && (row.Manual || row.WebOnly)
+                        ? $"{(row.WebOnly ? "web-only" : "manual")}: {row.Reason}"
+                        : "**uncovered**";
                 sb.AppendLine($"| {s} | {status} |");
             }
 
@@ -193,22 +207,27 @@ namespace ExpenseItDemo.Tests
                 .Select(a => ((string)a.ConstructorArguments[0].Value, (string)a.ConstructorArguments[1].Value));
         }
 
-        /// <summary>Reads rows "| capability | Scenario | automated: model | |" or "| capability | Scenario | manual | reason |".</summary>
+        /// <summary>
+        ///     Reads rows "| capability | Scenario | automated: model | |", "| capability | Scenario | manual | reason |"
+        ///     or "| capability | Scenario | web-only | reason |". A web-only scenario describes only the Blazor app and is
+        ///     tested in re-write/; it needs a reason and no WPF test.
+        /// </summary>
         private static Dictionary<string, MatrixRow> ReadMatrix(string path)
         {
             var rows = new Dictionary<string, MatrixRow>(StringComparer.Ordinal);
             foreach (var line in File.ReadLines(path))
             {
                 var cells = line.Split('|').Select(c => c.Trim()).ToArray();
-                if (cells.Length < 6 || !(cells[3].StartsWith("automated", StringComparison.Ordinal) || cells[3] == "manual"))
+                if (cells.Length < 6 || !(cells[3].StartsWith("automated", StringComparison.Ordinal) || cells[3] == "manual" || cells[3] == "web-only"))
                 {
                     continue;
                 }
 
                 var key = $"{cells[1]} / {cells[2]}";
                 var manual = cells[3] == "manual";
-                var layer = manual ? null : cells[3].Substring("automated".Length).TrimStart(':', ' ');
-                if (!rows.TryAdd(key, new MatrixRow(manual, layer, cells[4])))
+                var webOnly = cells[3] == "web-only";
+                var layer = manual || webOnly ? null : cells[3].Substring("automated".Length).TrimStart(':', ' ');
+                if (!rows.TryAdd(key, new MatrixRow(manual, layer, cells[4], webOnly)))
                 {
                     throw new InvalidOperationException($"Duplicate row in scenario-coverage.md: {key}");
                 }
@@ -217,6 +236,6 @@ namespace ExpenseItDemo.Tests
             return rows;
         }
 
-        private sealed record MatrixRow(bool Manual, string Layer, string Reason);
+        private sealed record MatrixRow(bool Manual, string Layer, string Reason, bool WebOnly = false);
     }
 }

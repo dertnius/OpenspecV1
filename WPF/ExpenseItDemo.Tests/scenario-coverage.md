@@ -5,19 +5,24 @@ and the tests disagree.
 
 - `automated: model` or `automated: window`: a `[Fact]` named `"<capability> / <Scenario>"` covers it.
 - `manual`: walk it by hand. The reason says why it can't run headless.
-
-This is also the acceptance checklist for the Blazor rewrite.
+- `web-only`: the scenario describes only the Blazor app. It is tested in `re-write/` (see `re-write/scenario-coverage.md`, the web app's acceptance checklist).
 
 | Capability | Scenario | Status | Reason |
 |---|---|---|---|
 | application-shell | Launch the application | automated: window | |
+| application-shell | Open the web app | web-only | Web app only. Tested in re-write/. |
 | application-shell | Windows share one report | automated: window | |
 | application-shell | Data is not persisted | manual | Needs the app to be closed and started again. |
+| application-shell | Reloading the page restores the seed data | web-only | Web app only. Tested in re-write/. |
+| application-shell | Browser tabs have separate reports | web-only | Web app only. Tested in re-write/. |
 | application-shell | Open the File menu | automated: window | |
+| application-shell | Open the File menu in the web app | web-only | Web app only. Tested in re-write/. |
 | application-shell | Open the Help menu | automated: window | |
 | application-shell | Open the dialog with the keyboard shortcut | automated: window | |
 | application-shell | Open the dialog from the button | automated: window | |
+| application-shell | Create is unavailable in the web app | web-only | Web app only. Tested in re-write/. |
 | application-shell | Exit the application | automated: window | |
+| application-shell | No Exit in the web app | web-only | Web app only. Tested in re-write/. |
 | application-shell | Show the About box | manual | Shows a blocking MessageBox. |
 | edit-box-control | Initial state | automated: window | |
 | edit-box-control | Editing state set directly | automated: window | |

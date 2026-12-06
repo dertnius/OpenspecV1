@@ -15,13 +15,18 @@ Run OpenSpec commands from `WPF/`, where the OpenSpec root lives.
 - Specs and changes: `openspec list --specs`, `openspec list`, `openspec show <id> --type spec`
 - Validate: `openspec validate <change> --strict` and `openspec validate --specs --strict`
 - Build WPF: `dotnet build WPF/ExpenseItDemo/ExpenseItDemo.csproj -warnaserror`. It needs the .NET 10 SDK and runs on Windows only.
-- Build the Blazor app: defined by the `add-blazor-web-shell` change. Until then, `re-write/` is empty.
+- Build the Blazor app: `dotnet build re-write/ExpenseIt.Web.slnx -warnaserror` (Blazor Web App, Interactive Server, MudBlazor).
 - Test: `dotnet test WPF/ExpenseItDemo.Tests`. These are xUnit characterization tests that run headless and show no window.
   - Each test is named `"<capability> / <Scenario>"`. `Gap=true` marks a test that pins a known bug.
-  - `WPF/ExpenseItDemo.Tests/scenario-coverage.md` lists every scenario as automated or manual.
+  - `WPF/ExpenseItDemo.Tests/scenario-coverage.md` lists every scenario as automated, manual, or `web-only`.
     Walk the manual rows by hand.
-  - `SpecCoverageTests` fails if a scenario in a spec, or in an open change's spec delta, has neither a test nor a manual row.
+  - `SpecCoverageTests` fails if a scenario in a spec, or in an open change's spec delta, has neither a test nor a row.
   - Filter: `--filter "Layer=model"`, `"Layer=window"`, `"Gap=true"`.
+- Test the Blazor app: `dotnet test re-write/ExpenseIt.Web.slnx` (build first). Same naming rule, layers `unit` (bUnit) and `e2e` (Playwright, headless Chromium against the built app).
+  - Install Chromium once per machine: `powershell -File re-write/tests/ExpenseIt.Web.Tests/bin/Debug/net10.0/playwright.ps1 install chromium`.
+  - `re-write/scenario-coverage.md` lists every scenario of each migrated capability as automated, manual, or `wpf-only`.
+  - Evidence: set `EVIDENCE_DIR=re-write/evidence/<change>` and every e2e test saves a screenshot there, plus the coverage report.
+- Migration loop for one capability, end to end: `docs/blazor-migration-loop.md`.
 - Coverage: `dotnet test WPF/ExpenseItDemo.Tests -s WPF/ExpenseItDemo.Tests/coverage.runsettings`
   writes Cobertura XML to `TestResults/`. Every run also writes `scenario-coverage-report.md` next to the test DLL.
 - Tooling: `dotnet` may not be on the Git Bash PATH. Use `"/c/Program Files/dotnet/dotnet.exe"`.
@@ -50,7 +55,8 @@ Migration order and per-screen loop: `docs/wpf-to-blazor-sequence.html`. Name ea
 - `WPF/openspec/`: OpenSpec root. It holds `config.yaml`, `specs/<capability>/spec.md` (10 baseline capabilities), and `changes/`.
 - `WPF/system.md`: capability overview and known gaps. Read it before the specs.
 - `WPF/evals/`: vally evals that check `system.md` against the code. `results/` is git-ignored.
-- `re-write/`: the Blazor + MudBlazor app (target).
+- `re-write/`: the Blazor + MudBlazor app (target). `src/ExpenseIt.Web/` (`Model/`, `Data/`, `Components/`),
+  `tests/ExpenseIt.Web.Tests/` (`Harness/`, `Unit/`, `E2E/`), `scenario-coverage.md`, and `evidence/<change>/`.
 - `docs/`, `scripts/`, `db/`, `.devcontainer/`: process docs, helper scripts, SQL checks, and devcontainer setup.
 
 ## Conventions
@@ -70,7 +76,7 @@ Migration order and per-screen loop: `docs/wpf-to-blazor-sequence.html`. Name ea
 Always:
 - Read a file before you edit it.
 - Keep changes to what the task asks for. Mention other problems you notice instead of fixing them.
-- Use one change per branch and per GitLab MR, and link the change folder in the MR.
+- Use one change per branch and per merge request (the remote is GitHub, so a PR), and link the change folder in it.
 
 Ask first:
 - Adding a NuGet or npm dependency, other than MudBlazor in `re-write/`.

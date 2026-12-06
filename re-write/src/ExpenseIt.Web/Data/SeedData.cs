@@ -1,0 +1,24 @@
+using ExpenseIt.Web.Model;
+
+namespace ExpenseIt.Web.Data;
+
+/// <summary>The seed data of the WPF app's <c>App.xaml</c> resources, as C#.</summary>
+public static class SeedData
+{
+    /// <summary>A new report with the seed profile and the five seed line items.</summary>
+    public static ExpenseReport CreateReport()
+    {
+        var report = new ExpenseReport
+        {
+            Alias = "Someone@example.com",
+            EmployeeNumber = "57304",
+            CostCenter = "4032",
+        };
+        report.LineItems.Add(new LineItem { Type = "Meal", Description = "Mexican Lunch", Cost = 12 });
+        report.LineItems.Add(new LineItem { Type = "Meal", Description = "Italian Dinner", Cost = 45 });
+        report.LineItems.Add(new LineItem { Type = "Education", Description = "Developer Conference", Cost = 90 });
+        report.LineItems.Add(new LineItem { Type = "Travel", Description = "Taxi", Cost = 70 });
+        report.LineItems.Add(new LineItem { Type = "Travel", Description = "Hotel", Cost = 60 });
+        return report;
+    }
+}

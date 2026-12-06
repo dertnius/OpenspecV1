@@ -1,0 +1,43 @@
+---
+name: migrate-capability-to-blazor
+description: Migrate one WPF capability to the Blazor web app in re-write/ end to end - OpenSpec change, MudBlazor implementation, bUnit and Playwright tests, evidence, stacked branch, PR and wiki row. Use when the user asks to migrate a capability to Blazor, or runs it in a /loop with "next".
+---
+
+Migrate one capability. The full process, gates and capability order are in `docs/blazor-migration-loop.md`;
+read it first. Run commands from the repo root unless a step says `WPF/`. In Git Bash, `dotnet` is
+`"/c/Program Files/dotnet/dotnet.exe"`.
+
+**Input**: a capability id, or `next` for the first capability in the doc's order that has no rows in
+`re-write/scenario-coverage.md`. If none is left, report that the goal is met and stop.
+
+## Rules
+
+- No spec, no code. Write and validate the change before touching `re-write/`.
+- Keep every existing scenario heading. Carry known gaps over unchanged.
+- MudBlazor only. Ask before any other NuGet package.
+- Never launch the WPF app. Never push to `main` or force-push.
+- Stop and report on a stop condition from the doc instead of guessing.
+
+## Steps
+
+1. Pick the capability and the change name `migrate-<cap>-to-blazor-web`. Find the previous change branch
+   (the newest open `migrate-*` or `add-blazor-web-shell` branch); base the new branch on it, or on `blazor-rewrite`
+   if every earlier PR is merged: `git checkout -b <change> <base>`.
+2. Read `openspec show <cap> --type spec`, `WPF/system.md` for the capability's gaps, its WPF view and model files,
+   and its tests in `WPF/ExpenseItDemo.Tests`.
+3. In `WPF/`: `openspec new change <change>`, then write `proposal.md`, the delta in `specs/<cap>/spec.md`,
+   `design.md` and `tasks.md` using `openspec instructions <artifact> --change <change> --json`.
+   Gate: `openspec validate <change> --strict`.
+4. Implement the tasks in order in `re-write/src/ExpenseIt.Web`, ticking `- [x]` as each lands.
+   Gate: `dotnet build re-write/ExpenseIt.Web.slnx -warnaserror`.
+5. Write one test per web scenario in `re-write/tests/ExpenseIt.Web.Tests` (`Unit/` with bUnit, `E2E/` with the
+   `WebAppFixture` and `Evidence.ScreenshotAsync`). Add the capability's rows to `re-write/scenario-coverage.md`, and
+   `web-only` rows for new web scenarios to `WPF/ExpenseItDemo.Tests/scenario-coverage.md`.
+6. Run all gates from the doc, with `EVIDENCE_DIR=re-write/evidence/<change>` on the web test run.
+   Look at two or three screenshots to check they show the scenario's outcome.
+7. Commit (message: what changed and why, the change folder, test counts), push with `git push -u origin <change>`,
+   and open the PR with `gh pr create --base <base> --head <change>`. The body links the change folder, the evidence
+   folder, the coverage report, the test counts, the manual rows to walk, and any new dependency approvals.
+8. Update the wiki page "Blazor-migration" (clone `https://github.com/<owner>/<repo>.wiki.git` into the scratchpad):
+   add or update the change's row with status, PR link and test counts. Commit and push the wiki.
+9. Report: the PR link, test counts, manual scenarios, anything skipped, and the next capability.
