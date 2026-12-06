@@ -34,6 +34,8 @@ Run OpenSpec commands from `WPF/`, where the OpenSpec root lives.
   - `re-write/scenario-coverage.md` lists every scenario of each migrated capability as automated, manual, or `wpf-only`.
   - Evidence: set `EVIDENCE_DIR=re-write/evidence/<change>` and every e2e test saves a screenshot there, plus the coverage report.
 - Migration loop for one capability, end to end: `docs/blazor-migration-loop.md`.
+- Start another WPF repo's migration: `pwsh scripts/New-WpfMigrationAgentsMd.ps1 -Path <repo>` writes its `AGENTS.md`
+  and `docs/wpf-web-migration.md` (GitLab wording, `-WebStack BlazorMudBlazor|Blazor|Other`, `-Force` to overwrite).
 - Coverage: `dotnet test WPF/ExpenseItDemo.Tests -s WPF/ExpenseItDemo.Tests/coverage.runsettings`
   writes Cobertura XML to `TestResults/`. Every run also writes `scenario-coverage-report.md` next to the test DLL.
 - Tooling: `dotnet` may not be on the Git Bash PATH. Use `"/c/Program Files/dotnet/dotnet.exe"`.
