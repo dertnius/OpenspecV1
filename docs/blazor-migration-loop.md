@@ -85,12 +85,24 @@ Remaining, in dependency order:
 
 | Order | Change | Capabilities | Notes |
 |---|---|---|---|
-| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile | Creates the Create Expense Report dialog and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Cost uses `NumberRule` without a length. Web shortcut: the user asked for Ctrl+N, but Chrome and Edge reserve it (new window) and pages can't intercept it; Ctrl+Shift+C opens DevTools. Proposed instead: a command bar like VS Code's, opened with Ctrl+K, with Create Expense Report as a command. Confirm with the user before writing the delta |
-| 5 | `migrate-expense-totals-to-blazor-web` | `expense-totals` | Keep the stale-total gap |
-| 6 | `migrate-expense-report-submission-to-blazor-web` | `expense-report-submission` | OK and Cancel. Cancel doesn't roll back (gap) |
-| 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels |
-| 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. Needs a decision before the delta |
+| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile, the Ctrl+K command bar in `application-shell` | Creates the Create Expense Report dialog as a modal overlay (D1) and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Cost uses `NumberRule` without a length, and still accepts negative numbers (gap 6). Adds the Ctrl+K command bar (D3). Build the dialog with one child component each for the totals, the OK/Cancel actions and the chart preview, so changes 5–7 edit separate files |
+| 5 | `migrate-expense-totals-to-blazor-web` | `expense-totals` | Keep the stale-total gap (gap 2) |
+| 6 | `migrate-expense-report-submission-to-blazor-web` | `expense-report-submission` | OK and Cancel. Cancel doesn't roll back (gap 3) |
+| 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels. Preview only, no chart window (D2). The chart keeps following the grid's sort order (gap 10) |
+| 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. The access-key scheme still needs a decision before the delta. Alt+V (View Chart) has no web target after D2. Keep gaps 7 and 8 |
 | - | `remove-edit-box-control` ([#4](https://github.com/dertnius/OpenspecV1/pull/4)) | `edit-box-control` | Decided 2026-12-06: removed, not migrated. The library was unused. Nothing left to migrate |
+
+### Decisions for the remaining changes
+
+Decided by the user on 2026-12-06. Apply them as written: they are not open questions, and a change must not reopen
+them. Only the access-key scheme for `ui-accessibility` is still open (a stop condition until it is decided).
+
+| # | Decision | Effect on the specs and the web app |
+|---|---|---|
+| D1 | **The Create Expense Report dialog is a modal overlay** (`MudDialog`) on the main screen, not a separate page or route | The `application-shell` requirement "opens modally, owned by the main screen" already holds, so the dialog itself needs no delta. Esc and Cancel close the overlay |
+| D2 | **No chart windows in the web app. The chart preview stays.** In the web app, the preview is shown on a View Chart button that is **disabled, with the tooltip "Not available in the web app"** (the same pattern the shell used for Create before migration) | `expense-chart` gets a delta: reword the "Chart window" requirement as "On the desktop, ...", and add a web scenario for the disabled button. "Open and close the chart window" and "Chart windows close with the dialog" become `wpf-only` rows with the reason "no chart windows in the web app" |
+| D3 | **Ctrl+K opens a command bar** (like VS Code's command palette) with **Create Expense Report** as a command. Browsers reserve Ctrl+N, and the desktop shortcut Ctrl+Shift+C opens DevTools | Built from MudBlazor parts (`MudDialog` with `MudAutocomplete` or `MudList`), no new package. The `application-shell` delta keeps the scenario "Open the dialog with the keyboard shortcut" (Ctrl+Shift+C) as a `wpf-only` row and adds web scenarios, for example "Open the command bar with Ctrl+K" and "Create Expense Report from the command bar", each marked `web-only` in the WPF matrix |
+| D4 | **Keep every known gap.** The web app rebuilds them as the specs pin them. A fix is its own change, for both apps | Gaps from `WPF/system.md`: 2 (Delete leaves the total stale) in `expense-totals`; 3 (Cancel doesn't undo edits) in `expense-report-submission`; 6 (negative costs accepted) in `expense-line-items`; 7 (validation message not visible) and 8 (Alt+C used twice in the dialog) in `ui-accessibility`; 10 (the chart follows the grid's sort order) in `expense-chart`. Gap 7 is already rebuilt on the main screen by `migrate-employee-profile-to-blazor-web` (red outline, empty helper line, tooltip shows the hint, not the message). The dialog's fields follow the same pattern |
 
 ## Lessons from the first three changes
 
