@@ -22,7 +22,8 @@ and the tests disagree.
 | application-shell | Open the Help menu | automated: window, ui | |
 | application-shell | Open the dialog with the keyboard shortcut | automated: window, ui | |
 | application-shell | Open the dialog from the button | automated: window, ui | |
-| application-shell | Create is unavailable in the web app | web-only | Web app only. Tested in re-write/. |
+| application-shell | Open the command bar with Ctrl+K | web-only | Web app only. Tested in re-write/. |
+| application-shell | Create Expense Report from the command bar | web-only | Web app only. Tested in re-write/. |
 | application-shell | Exit the application | automated: window, ui | |
 | application-shell | No Exit in the web app | web-only | Web app only. Tested in re-write/. |
 | application-shell | Show the About box | automated: ui | |

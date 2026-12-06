@@ -10,14 +10,16 @@ namespace ExpenseIt.Web.Tests;
 /// <summary>
 ///     The web app's coverage gate, the counterpart of the WPF <c>SpecCoverageTests</c>. It checks only migrated
 ///     capabilities: those with at least one row in <c>re-write/scenario-coverage.md</c>. Every scenario of a migrated
-///     capability, in the main specs or in an open change's delta, needs exactly one row:
+///     capability, in the main specs or in an open change's delta, and not under a requirement an open change
+///     removes, needs exactly one row:
 ///     <c>automated: unit|e2e</c> (a [Fact] with DisplayName "capability / Scenario" and that Layer trait exists),
 ///     <c>manual</c> or <c>wpf-only</c> (both with a reason). Writes <c>scenario-coverage-report.md</c> next to the
 ///     test assembly, and into <c>EVIDENCE_DIR</c> when it is set.
 /// </summary>
 public sealed class SpecCoverageTests(ITestOutputHelper output)
 {
-    private static readonly Regex ScenarioHeading = new(@"^#### Scenario:\s*(.+?)\s*$", RegexOptions.Multiline);
+    private static readonly Regex ScenarioHeading = new(@"^#### Scenario:\s*(.+?)\s*$");
+    private static readonly Regex RequirementHeading = new(@"^### Requirement:\s*(.+?)\s*$");
     private static readonly string[] Layers = { "unit", "e2e" };
 
     [Fact]
@@ -25,8 +27,11 @@ public sealed class SpecCoverageTests(ITestOutputHelper output)
     {
         var matrix = ReadMatrix(Path.Combine(RepoPaths.ReWrite, "scenario-coverage.md"));
         var migrated = matrix.Keys.Select(k => k.Split(" / ")[0]).ToHashSet(StringComparer.Ordinal);
-        var scenarios = ReadSpecScenarios(Path.Combine(RepoPaths.OpenSpec, "specs"))
-            .Concat(OpenChangeSpecDirs().SelectMany(ReadSpecScenarios))
+        // Scenarios of requirements that an open change REMOVES are dropped, like in the WPF gate, so their tests and
+        // rows can go in the same change.
+        var removed = RemovedRequirements(OpenChangeSpecDirs());
+        var scenarios = ReadSpecScenarios(Path.Combine(RepoPaths.OpenSpec, "specs"), removed)
+            .Concat(OpenChangeSpecDirs().SelectMany(d => ReadSpecScenarios(d, removed)))
             .Where(s => migrated.Contains(s.Split(" / ")[0]))
             .Distinct(StringComparer.Ordinal)
             .ToList();
@@ -122,13 +127,59 @@ public sealed class SpecCoverageTests(ITestOutputHelper output)
             : Enumerable.Empty<string>();
     }
 
-    private static List<string> ReadSpecScenarios(string specsDir) =>
+    /// <summary>
+    ///     "capability / Scenario" for every scenario, skipping those under a requirement in <paramref name="removed" />
+    ///     ("capability / Requirement").
+    /// </summary>
+    private static List<string> ReadSpecScenarios(string specsDir, HashSet<string> removed) =>
         Directory.GetDirectories(specsDir)
             .Where(d => File.Exists(Path.Combine(d, "spec.md")))
             .OrderBy(d => d, StringComparer.Ordinal)
-            .SelectMany(dir => ScenarioHeading.Matches(File.ReadAllText(Path.Combine(dir, "spec.md")))
-                .Select(m => $"{Path.GetFileName(dir)} / {m.Groups[1].Value}"))
+            .SelectMany(dir =>
+            {
+                var capability = Path.GetFileName(dir);
+                var result = new List<string>();
+                string? requirement = null;
+                foreach (var line in File.ReadLines(Path.Combine(dir, "spec.md")))
+                {
+                    if (RequirementHeading.Match(line) is { Success: true } req)
+                    {
+                        requirement = req.Groups[1].Value;
+                    }
+                    else if (ScenarioHeading.Match(line) is { Success: true } scenario
+                             && !removed.Contains($"{capability} / {requirement}"))
+                    {
+                        result.Add($"{capability} / {scenario.Groups[1].Value}");
+                    }
+                }
+
+                return result;
+            })
             .ToList();
+
+    /// <summary>"capability / Requirement" for each requirement under "## REMOVED Requirements" in an open change.</summary>
+    private static HashSet<string> RemovedRequirements(IEnumerable<string> changeSpecDirs)
+    {
+        var removed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var specFile in changeSpecDirs.SelectMany(d => Directory.GetFiles(d, "spec.md", SearchOption.AllDirectories)))
+        {
+            var capability = Path.GetFileName(Path.GetDirectoryName(specFile))!;
+            var inRemoved = false;
+            foreach (var line in File.ReadLines(specFile))
+            {
+                if (line.StartsWith("## ", StringComparison.Ordinal))
+                {
+                    inRemoved = line.Trim() == "## REMOVED Requirements";
+                }
+                else if (inRemoved && RequirementHeading.Match(line) is { Success: true } m)
+                {
+                    removed.Add($"{capability} / {m.Groups[1].Value}");
+                }
+            }
+        }
+
+        return removed;
+    }
 
     /// <summary>DisplayName → Layer trait.</summary>
     private static Dictionary<string, string> AutomatedScenarios()

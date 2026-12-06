@@ -1,0 +1,45 @@
+@inject ExpenseReport Report
+
+@* The Create Expense Report dialog, a modal overlay on the main screen (decision D1 in docs/blazor-migration-loop.md).
+   It edits the session's report directly, like the desktop dialog. The profile is read-only here (employee-profile,
+   "Read-only profile in the dialog"). Totals, OK/Cancel and the chart preview arrive with their own changes. *@
+
+<MudDialog>
+    <DialogContent>
+        <MudGrid Spacing="2">
+            <MudItem xs="12" sm="4">
+                <MudTooltip Text="email alias" RootClass="d-block">
+                    <MudTextField T="string" Label="Email Alias" Variant="Variant.Outlined" ReadOnly="true"
+                                  Value="Report.Alias" InputId="dialog-email-alias" />
+                </MudTooltip>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudTooltip Text="employee number" RootClass="d-block">
+                    <MudTextField T="string" Label="Employee Number" Variant="Variant.Outlined" ReadOnly="true"
+                                  Value="Report.EmployeeNumber" InputId="dialog-employee-number" />
+                </MudTooltip>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudTooltip Text="cost center" RootClass="d-block">
+                    <MudTextField T="string" Label="Cost Center" Variant="Variant.Outlined" ReadOnly="true"
+                                  Value="Report.CostCenter" InputId="dialog-cost-center" />
+                </MudTooltip>
+            </MudItem>
+        </MudGrid>
+
+        <MudStack Row="true" AlignItems="AlignItems.Start" Spacing="3" Class="mt-4">
+            <div class="flex-grow-1" style="min-width: 0">
+                <ExpenseGrid @ref="_grid" />
+            </div>
+            <MudTooltip Text="add expense">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="() => _grid.AddExpense()">
+                    Add Expense
+                </MudButton>
+            </MudTooltip>
+        </MudStack>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    private ExpenseGrid _grid = null!;
+}

@@ -1,4 +1,5 @@
 @page "/"
+@inject CreateExpenseReportCommand CreateExpenseReport
 
 <PageTitle>ExpenseIt Standalone</PageTitle>
 
@@ -10,6 +11,7 @@
     <MudTooltip Text="@CreateTooltip">
         <MudButton Variant="Variant.Filled" Color="Color.Primary"
                    Disabled="@(!MigrationStatus.CreateExpenseReportDialog)"
+                   OnClick="CreateExpenseReport.ExecuteAsync"
                    data-testid="create-expense-report">
             Create Expense Report
         </MudButton>

@@ -30,16 +30,20 @@ ALLOWED=(
   "Read" "Edit" "Write" "Glob" "Grep" "Skill" "TodoWrite"
   "Bash(openspec *)" "Bash(cd *)" "Bash(ls *)" "Bash(cat *)" "Bash(grep *)" "Bash(sed *)" "Bash(head *)"
   "Bash(mkdir *)" "Bash(cp *)" "Bash(node *)" "Bash(bash -n *)"
+  "Bash(tail *)" "Bash(sort *)" "Bash(uniq *)" "Bash(wc *)" "Bash(find *)"
+  "Bash(scripts/check-stranded-prs.sh*)" "Bash(bash scripts/check-stranded-prs.sh*)"
+  "Bash(bash ../scripts/check-stranded-prs.sh*)"
   "Bash($DOTNET *)" "Bash(EVIDENCE_DIR=*)" "Bash(powershell -File *playwright.ps1 install chromium)"
   "Bash(git status *)" "Bash(git diff *)" "Bash(git log *)" "Bash(git show *)" "Bash(git fetch *)"
   "Bash(git checkout *)" "Bash(git branch *)" "Bash(git rev-parse *)" "Bash(git cherry *)"
   "Bash(git merge-base *)" "Bash(git add *)" "Bash(git commit *)" "Bash(git push -u origin migrate-*)"
-  "Bash(git clone $WIKI_URL *)" "Bash(git -C *)"
+  "Bash(git clone $WIKI_URL *)" "Bash(git clone -q $WIKI_URL *)" "Bash(git -C *)"
   "Bash(gh pr create *)" "Bash(gh pr list *)" "Bash(gh pr view *)" "Bash(gh repo view *)"
 )
 DENIED=(
   "Bash(git push --force*)" "Bash(git push -f*)" "Bash(git push * --force*)" "Bash(git push * main*)"
   "Bash(git push origin main*)" "Bash(git -C * push --force*)" "Bash(git -C * push -f*)" "Bash(git reset --hard*)" "Bash(gh pr merge *)" "Bash(rm -rf *)"
+  "Bash(find * -delete*)" "Bash(find * -exec*)"
 )
 
 # Print the "Run cost" comment for a claude -p JSON result. Args: <json> <capability> <exit code>.
@@ -64,6 +68,15 @@ cost_comment() {
       "|---|---|---|---|---|---|---|---|",
       `| ${ok ? "succeeded" : "**failed** (" + (r.subtype || "exit " + rc) + ")"} | $${(r.total_cost_usd ?? 0).toFixed(2)} | ${n(u.input_tokens)} | ${n(u.output_tokens)} | ${n(u.cache_read_input_tokens)} | ${n(u.cache_creation_input_tokens)} | ${r.num_turns ?? "?"} | ${dur} |`,
     ].join("\n"));
+    // List the calls the allowlist blocked, so the list can be fixed before the next run.
+    const d = r.permission_denials || [];
+    if (!d.length) { console.log("\nNo tool call was blocked by the allowlist."); process.exit(0); }
+    const one = x => (x.tool_input.command || x.tool_input.file_path || JSON.stringify(x.tool_input))
+      .replace(/\s+/g, " ").replace(/`/g, "\u0027").slice(0, 140);
+    const lines = d.slice(0, 20).map(x => "- " + x.tool_name + ": `" + one(x) + "`");
+    if (d.length > 20) lines.push(`- ... and ${d.length - 20} more`);
+    console.log(["", `<details><summary>${d.length} tool call(s) blocked by the allowlist in scripts/run-migration.sh</summary>`,
+      "", ...lines, "", "</details>"].join("\n"));
   ' "$1" "$2" "$3"
 }
 
@@ -110,17 +123,29 @@ update_wiki() {
     commit -q -m "Run cost: migrate-$cap-to-blazor-web" && git -C "$dir" push -q
 }
 
+# The entry point is a function, called on the last line together with exit: bash reads a script while it runs it,
+# and the agent checks out other branches during the run, which can change this file on disk.
+main() {
 # --- report-only mode -------------------------------------------------------------------------------------------
 if [ "${1:-}" = "--report-only" ]; then
   [ -n "${2:-}" ] && [ -f "$2" ] || usage
   cost_comment "$2" "${3:-<capability>}" 0
-  exit 0
+  return 0
 fi
 
 [ "$#" -eq 1 ] && [[ "$1" =~ ^[a-z][a-z0-9-]*$ ]] || usage
 cap="$1"
 branch="migrate-$cap-to-blazor-web"
 result="$REPO_ROOT/loop-run-$cap.json"
+
+# --- checks that cost nothing, before a run that costs money -----------------------------------------------------
+# Uncommitted changes to tracked files belong to someone else's work; the agent's checkouts would carry or refuse them.
+if [ -n "$(git -C "$REPO_ROOT" status --porcelain --untracked-files=no)" ]; then
+  echo "The working tree has uncommitted changes to tracked files. Commit, stash, or run from a clean worktree:" >&2
+  git -C "$REPO_ROOT" status --short --untracked-files=no >&2
+  return 2
+fi
+(cd "$REPO_ROOT" && bash scripts/check-stranded-prs.sh) || { echo "Pre-flight failed; not starting the run." >&2; return 2; }
 
 # --- run the iteration ------------------------------------------------------------------------------------------
 echo "Running $branch headless; the result goes to $result"
@@ -145,4 +170,7 @@ fi
 update_wiki "$(cost_row "$result" "$cap" "$rc" "$link")" "$cap" && echo "Added the cost to the wiki page."
 
 ok=$(node -e 'try{const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(r.is_error?"no":"yes")}catch(e){console.log("no")}' "$result")
-[ "$rc" -eq 0 ] && [ "$ok" = yes ] || { echo "The run failed (exit $rc). A calling loop should stop here." >&2; exit 1; }
+[ "$rc" -eq 0 ] && [ "$ok" = yes ] || { echo "The run failed (exit $rc). A calling loop should stop here." >&2; return 1; }
+}
+
+main "$@"; exit $?

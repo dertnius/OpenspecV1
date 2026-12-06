@@ -74,14 +74,16 @@ Stop the loop and report instead of guessing when:
 - The capability needs a decision that only a person can make: a new NuGet package, removing a capability
   (for example `edit-box-control`), fixing a known gap, or a behavior change the web doesn't force.
 - A delta would have to rename an existing scenario.
-- A merged PR never reached `blazor-rewrite` (the pre-flight check in step 1 of the skill). Land it first with a
-  cherry-pick PR, as `land-employee-directory` and `prepare-remaining-blazor-migrations` did.
+- A merged PR never reached `blazor-rewrite`, or the check could not run (`scripts/check-stranded-prs.sh`, step 1 of
+  the skill, exit 1 or 2). Land a stranded PR first with a cherry-pick PR, as `land-employee-directory` and
+  `prepare-remaining-blazor-migrations` did.
 
 ## Capability order
 
 Done by the first three changes: `application-shell`, `employee-profile`, `input-validation` (all its scenarios; the
 dialog change still has to apply the number rule to the Cost column, which the "Rule usage" requirement names but no
-scenario tests), `employee-directory`.
+scenario tests), `employee-directory`. Then change 4 below (`expense-line-items`, the dialog and the Ctrl+K command
+bar), merged with PR #9.
 
 Remaining, in dependency order:
 
@@ -145,6 +147,19 @@ Each of these cost a retry in the first run. An unattended loop must handle them
 | Full-page screenshots resize the page and hide hover tooltips | Viewport screenshots with animations disabled (done in `Evidence`) |
 | A capability whose requirements already hold in a browser | No delta: set `skip_specs: true` and say why in the proposal. Prove it with e2e tests |
 
+### Lessons from the first headless run (change 4)
+
+`migrate-expense-line-items-to-blazor-web` ran through `scripts/run-migration.sh` ($4.96, 136 turns, 13 minutes) and
+12 of its tool calls were blocked by the allowlist.
+
+| Trap | Rule |
+|---|---|
+| Calls with pipes (`\| tail`, `\| sort`), shell loops or variable assignments (`X=$(...)`) were blocked: every part of a compound command must match the allowlist | The skill asks for one plain command per Bash call and the Read, Grep and Glob tools instead of pipelines. The allowlist now has `tail`, `sort`, `uniq`, `wc` and `find` (without `-delete` or `-exec`) |
+| The pre-flight was a shell loop, got blocked three times, and the run went on without it | The pre-flight is one command, `scripts/check-stranded-prs.sh`, and a gate: if it fails or can't run, the agent stops. The wrapper also runs it before starting `claude`, so a stranded PR costs nothing |
+| `git clone -q <wiki>` didn't match the pattern `git clone <wiki> *`, so the wiki row was never written | The allowlist has both forms, and the skill names the exact clone command |
+| Another session had uncommitted work in the same working tree; the agent's checkouts would carry it into the migration branch | The wrapper refuses to start when tracked files have uncommitted changes. Run it from a clean clone or `git worktree` |
+| bash reads a script while it runs it, and the agent checks out other branches during the run, which can swap `run-migration.sh` on disk | The wrapper's body is a function, called on its last line together with `exit` |
+
 ## Running it unattended
 
 ### One iteration with the skill
@@ -167,15 +182,20 @@ scripts/run-migration.sh expense-line-items
 
 The wrapper:
 
-1. Runs `claude -p "/migrate-capability-to-blazor <cap>" --output-format json` from `WPF/`, writing the result to
+1. Checks, before anything costs money: the working tree has no uncommitted changes to tracked files, and
+   `scripts/check-stranded-prs.sh` passes. Otherwise it exits 2 without starting `claude`.
+2. Runs `claude -p "/migrate-capability-to-blazor <cap>" --output-format json` from `WPF/`, writing the result to
    `loop-run-<cap>.json` (git-ignored). Each run starts with a fresh context.
-2. Passes the permissions on the command line: `--allowedTools` for what the skill runs (`openspec`, `dotnet`, git
-   checkout/add/commit/fetch, `git push -u origin migrate-*`, `gh pr create/list/view`, the wiki clone and push, and
-   the file tools), and `--disallowedTools` for force-push, pushes to `main`, `git reset --hard` and `gh pr merge`.
-   Nothing is written to `.claude/settings.json`. A command outside the list fails the run instead of hanging it.
-3. After `claude` exits, posts a **"Run cost" comment** on the change's PR (cost in USD, input, output, cache read and
-   cache write tokens, turns, duration, succeeded or failed) and adds the same numbers to the "Run cost" table on the
-   wiki page "Blazor-Migration". A failed run is reported too, and the script exits non-zero so a calling loop stops.
+3. Passes the permissions on the command line: `--allowedTools` for what the skill runs (`openspec`, `dotnet`, git
+   checkout/add/commit/fetch, `git push -u origin migrate-*`, `gh pr create/list/view`, the pre-flight script, the wiki
+   clone and push, read-only helpers such as `tail`, `sort` and `find`, and the file tools), and `--disallowedTools`
+   for force-push, pushes to `main`, `git reset --hard`, `gh pr merge`, `rm -rf` and `find -delete/-exec`. Nothing is
+   written to `.claude/settings.json`. A blocked call is refused and the agent carries on without it, so the skill
+   treats a blocked gate as a stop condition.
+4. After `claude` exits, posts a **"Run cost" comment** on the change's PR (cost in USD, input, output, cache read and
+   cache write tokens, turns, duration, succeeded or failed, and the tool calls the allowlist blocked) and adds the
+   cost to the "Run cost" table on the wiki page "Blazor-Migration". A failed run is reported too, and the script exits
+   non-zero so a calling loop stops.
 
 `scripts/run-migration.sh --report-only <result.json> <cap>` prints the comment for a result file without posting it.
 
