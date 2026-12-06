@@ -234,6 +234,7 @@ $CoreRules = @(
     'Describe behavior only: what the user sees and does. No class, file, XAML element or method names, no layout or colors.'
     'A gap is written as today''s behavior, as a plain requirement. Do not fix it, soften it or mark it as a bug in the spec.'
     'Be exact where a test will check: seed values, messages, keys, sizes, which window opens and whether it is modal.'
+    'Put text the user sees (titles, labels, messages) in double quotes, exactly as shown, even when it equals a class name; -Check does not lint quoted text.'
     'Scenario headings are unique within a spec and stable: tests are matched to them by name. Do not rename one later without a change.'
     'What the code does not settle goes to "## Open questions" in the change''s `proposal.md`, never into a guessed scenario.'
     'Replace personal data in seed values (real names, emails, numbers) with placeholders.'
@@ -433,8 +434,10 @@ if ($Check) {
             $l = $ls[$i]
             if ($inComment) { if ($l -match '-->') { $inComment = $false }; continue }
             if ($l -match '^\s*<!--') { if ($l -notmatch '-->') { $inComment = $true }; continue }
-            foreach ($n in $names) { if ($l -cmatch "\b$([regex]::Escape($n))\b") { $fails.Add("Implementation name '$n' in $(Get-Rel $Root $f):$($i + 1)") } }
-            $fm = [regex]::Match($l, '\b[\w./-]+\.(xaml|cs)\b')
+            # Text in double quotes is what the user sees (a title, a message); it may equal a class name.
+            $bare = [regex]::Replace($l, '"[^"]*"', '""')
+            foreach ($n in $names) { if ($bare -cmatch "\b$([regex]::Escape($n))\b") { $fails.Add("Implementation name '$n' in $(Get-Rel $Root $f):$($i + 1)") } }
+            $fm = [regex]::Match($bare, '\b[\w./-]+\.(xaml|cs)\b')
             if ($fm.Success) { $fails.Add("File name '$($fm.Value)' in $(Get-Rel $Root $f):$($i + 1)") }
         }
     }
