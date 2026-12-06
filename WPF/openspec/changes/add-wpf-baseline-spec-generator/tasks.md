@@ -13,11 +13,11 @@ It has no specs, no tests and no evals.
 
 ## 1. Branch, skeleton and fixture
 
-- [ ] 1.1 Commit this change folder on the branch `add-wpf-baseline-spec-generator`, which was created from
+- [x] 1.1 Commit this change folder on the branch `add-wpf-baseline-spec-generator`, which was created from
   `blazor-rewrite`.
   Verify: `git branch --show-current` prints `add-wpf-baseline-spec-generator`; `git log -1 --stat` lists only files
   under `WPF/openspec/changes/add-wpf-baseline-spec-generator/`.
-- [ ] 1.2 Create `scripts/New-WpfBaselineSpecs.ps1`, with:
+- [x] 1.2 Create `scripts/New-WpfBaselineSpecs.ps1`, with:
   - comment-based help and `#Requires -Version 7.2`;
   - the parameters `-Path` (mandatory), `-Change` (default `add-baseline-specs`), `-Check` and `-Force`;
   - the helpers copied from `New-WpfSystemMd.ps1`, with a comment naming the source (design decision 7);
@@ -32,29 +32,29 @@ It has no specs, no tests and no evals.
 
 ## 2. Draft mode
 
-- [ ] 2.1 Parse `system.md` (design decision 2): the capability map, the per-capability bullets and the gaps.
+- [x] 2.1 Parse `system.md` (design decision 2): the capability map, the per-capability bullets and the gaps.
   Struck-through rows and gaps are skipped. A `(candidate)` mark, or a line it can't parse, exits 2 and names the
   line.
   Verify: on `fx-expenseit` the parser lists 9 capabilities, without `edit-box-control`, and the open gaps from
   `WPF/system.md` (2, 3, 4, 5, 6, 7, 8 and 10). A copy with `(candidate)` left in the map exits 2.
-- [ ] 2.2 Create the change through `openspec new change <-Change>` and write `proposal.md`, `tasks.md` and one
+- [x] 2.2 Create the change through `openspec new change <-Change>` and write `proposal.md`, `tasks.md` and one
   skeleton `specs/<cap>/spec.md` per capability (design decision 4).
   Verify: on `fx-expenseit`:
   - `openspec status --change add-baseline-specs` shows proposal, specs and tasks as done;
   - there are 9 spec files;
   - each has `## ADDED Requirements` and at least one `FILL`;
   - the change folder has `.openspec.yaml`, written by the CLI.
-- [ ] 2.3 Write `docs/spec-trace.md` with the stable item keys and the capability pre-assignment of design
+- [x] 2.3 Write `docs/spec-trace.md` with the stable item keys and the capability pre-assignment of design
   decision 3.
   Verify: on `fx-expenseit`:
   - the trace has a row for each of the 3 views, the 3 commands, the 3 menu items, the 2 rules, the 3 data providers,
     `accesskey:CreateExpenseReportDialogBox/Alt+C`, the 2 hints and the 8 gaps;
   - `rule:EmailValidationRule` is pre-assigned to `input-validation`;
   - rows without a single matching source show `FILL`.
-- [ ] 2.4 Write `docs/spec-drafting.md` with the sections of design decision 6.
+- [x] 2.4 Write `docs/spec-drafting.md` with the sections of design decision 6.
   Verify: the file names `-Check`, `docs/spec-trace.md`, `SHALL`, `GIVEN`, "Open questions", "Inventory corrections",
   the size guidance, and the "Never" list. It contains no `ExpenseIt`.
-- [ ] 2.5 Write `.github/agents/spec-drafter.agent.md` (design decision 6b). Generate its body and
+- [x] 2.5 Write `.github/agents/spec-drafter.agent.md` (design decision 6b). Generate its body and
   `docs/spec-drafting.md` from the same rule text in the script.
   Verify:
   - the frontmatter parses as YAML, with `name: spec-drafter`, a non-empty `description` and
@@ -64,7 +64,7 @@ It has no specs, no tests and no evals.
   - every rule line of the body also appears in `docs/spec-drafting.md`;
   - in the fixture, the Copilot CLI starts the agent: `copilot --agent spec-drafter -p "Reply with only your agent
     name."` does not report an unknown agent.
-- [ ] 2.6 Refuse to overwrite: exit 1 and write nothing when the change, either docs file or the agent file exists, or when
+- [x] 2.6 Refuse to overwrite: exit 1 and write nothing when the change, either docs file or the agent file exists, or when
   `openspec/specs/` is not empty, unless `-Force`. With `-Force`, keep trace answers by item key, and re-create only
   spec files that still hold `FILL`.
   Verify:
@@ -75,15 +75,17 @@ It has no specs, no tests and no evals.
 
 ## 3. Check mode
 
-- [ ] 3.1 Implement `-Check` with the checks of design decision 5. Exit 0 when all pass, 3 otherwise, and print one
+- [x] 3.1 Implement `-Check` with the checks of design decision 5. Exit 0 when all pass, 3 otherwise, and print one
   line per failure.
-  Verify: on the fresh skeleton of `fx-expenseit`, `-Check` exits 3 and lists FILL holes, empty trace cells and the
-  validate failure.
+  Verify: on the fresh skeleton of `fx-expenseit`, `-Check` exits 3 and lists the FILL holes and the unfilled trace
+  rows. (`openspec validate` passes on the skeleton, because its placeholder requirement is well formed; a draft that
+  breaks the format fails it.)
   On hand-made scratch variants:
   - a trace row naming a missing scenario fails with that heading;
   - a requirement containing `MainWindow` fails the name lint;
   - an `n/a` row without a note fails;
-  - an `n/a` row with a note passes and is listed as "not specified".
+  - an `n/a` row with a note passes and is listed as "not specified";
+  - a requirement without SHALL fails through `openspec validate`, with its output indented under the failure.
 
 ## 4. The agent, end to end
 
