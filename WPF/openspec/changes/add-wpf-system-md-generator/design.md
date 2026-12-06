@@ -63,11 +63,11 @@ See proposal.md - Why. Facts that shape the approach:
 
 | Fact | How | Evidence |
 |---|---|---|
-| Projects | `*.csproj`: `UseWPF`, `OutputType`, `AssemblyName`, TFM, `ProjectReference` | csproj path |
+| Projects | `*.csproj`: WPF when it has `UseWPF`, or (legacy .NET Framework) the WPF project type GUID `60dc8134-...` or a `PresentationFramework` reference; `OutputType`, `AssemblyName`, TFM (`TargetFramework(s)` or `TargetFrameworkVersion`), `ProjectReference` | csproj path |
 | Unused project hint | a referenced project whose root namespace and assembly name appear in no `using`, `xmlns` or type name of the app | csproj path |
-| Startup | `App.xaml` `StartupUri`, or `new X().Show()`/`Run(new X())` in `App*.cs` | file:line |
+| Startup | `App.xaml` `StartupUri`; otherwise the first view created (`new X`, `GetRequiredService<X>`) in the Application class, found by `: Application` or by the `x:Class` of `App.xaml` (code-behind often omits the base) | file:line |
 | Views | XAML root `Window`/`UserControl`/`Page`: `x:Class`, `Title`, `Width`/`Height`/`MinWidth`/`MinHeight`, `WindowStartupLocation` | file |
-| Navigation | in a `.cs` file, `new <View>` assigned to a variable, then `<var>.ShowDialog()` (modal) or `<var>.Show()` (modeless) in the same file; `Owner =` recorded | file:line of `new` |
+| Navigation | in a `.cs` file, `new <View>` assigned to a variable, then `<var>.ShowDialog()` (modal) or `<var>.Show()` (modeless) in the same file; `Owner =` recorded. `Navigate(new X)` and `Frame Source` give `navigate`. Any other `new <View>` gives `created` (factories, window holders) | file:line of `new` |
 | Commands | `new RoutedUICommand("<text>", "<name>", ...)`, `RoutedCommand`, built-ins in XAML (`ApplicationCommands.*`); `KeyGesture(Key.X, ModifierKeys...)` in code; `KeyBinding`/`InputGestureText` in XAML; rendered as `Ctrl+Shift+C` | file:line |
 | Menus | `MenuItem` `Header` and `Command`, nested path (`File > Exit`) | file:line |
 | Access keys | `_X` in `Content`, `Header`, `Text` of `Label`/`AccessText`; per view; duplicates flagged (case-insensitive) | file:line |
@@ -78,7 +78,11 @@ See proposal.md - Why. Facts that shape the approach:
 | Gap hints | duplicate access keys; unused projects; event handlers with an empty body; `Regex` in a validation rule whose pattern doesn't start with `^` and end with `$`; `TODO`/`HACK`/`FIXME` | file:line |
 
 XAML files that fail to parse as XML are listed under `parseErrors` and skipped. The scan never stops on one file.
-Line numbers in XAML come from `XmlDocument` with `PreserveWhitespace` through an `XmlReader` with line info.
+Line numbers in XAML come from `XDocument` parsed with `LoadOptions.SetLineInfo`.
+
+The legacy-project rule, the `x:Class` startup rule and `created` edges were added during apply, after a test on
+the public repo `File-New-Project/EarTrumpet` (a .NET Framework 4.6.2 WPF app without `UseWPF`) found no WPF project,
+no startup and one edge out of seven views.
 
 - Alternative: Roslyn. Rejected: a NuGet dependency ("ask first"), and it needs `dotnet`. The script stays one file.
 
@@ -100,7 +104,8 @@ so two runs give the same hash. The JSON is written with `ConvertTo-Json -Depth 
   `ValidationRule` exists, `ui-accessibility` if access keys or `AutomationProperties` exist, one per data provider
   only when it is used by more than one view. The fill step merges, renames or splits them.
 - The solution layout diagram is plain ASCII: projects, then startup window and the navigation edges labeled
-  `modal`/`modeless`, then data providers.
+  `modal`/`modeless`/`navigate`/`created`, then data providers, model classes and validation rules. Lines wrap at
+  `, ` so the box is at most 100 columns wide; non-ASCII characters become `?`.
 - Gaps: each gap hint becomes a numbered "possible gap" with a FILL hole asking whether it is a real gap.
 
 ### 5. The fill instructions are rules, not prose
