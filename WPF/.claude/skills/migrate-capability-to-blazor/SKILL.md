@@ -29,13 +29,16 @@ read it first. Run commands from the repo root unless a step says `WPF/`. In Git
    `design.md` and `tasks.md` using `openspec instructions <artifact> --change <change> --json`.
    Gate: `openspec validate <change> --strict`.
 4. Implement the tasks in order in `re-write/src/ExpenseIt.Web`, ticking `- [x]` as each lands.
-   Gate: `dotnet build re-write/ExpenseIt.Web.slnx -warnaserror`.
+   Gate: `dotnet build re-write/ExpenseIt.Web.slnx -c Release -warnaserror` (Release, so a locally running app
+   doesn't lock the output).
 5. Write one test per web scenario in `re-write/tests/ExpenseIt.Web.Tests` (`Unit/` with bUnit, `E2E/` with the
    `WebAppFixture` and `Evidence.ScreenshotAsync`). Add the capability's rows to `re-write/scenario-coverage.md`, and
    `web-only` rows for new web scenarios to `WPF/ExpenseItDemo.Tests/scenario-coverage.md`.
 6. Run all gates from the doc, with `EVIDENCE_DIR=re-write/evidence/<change>` on the web test run.
+   Check the doc's "Lessons" table before debugging a MudBlazor or Playwright failure.
    Look at two or three screenshots to check they show the scenario's outcome.
-7. Commit (message: what changed and why, the change folder, test counts), push with `git push -u origin <change>`,
+7. Stage explicit paths only (never `git add -A`), and restore
+   `WPF/EditBoxControlLibrary/Properties/Resources.Designer.cs` if the WPF build rewrote it. Commit (message: what changed and why, the change folder, test counts), push with `git push -u origin <change>`,
    and open the PR with `gh pr create --base <base> --head <change>`. The body links the change folder, the evidence
    folder, the coverage report, the test counts, the manual rows to walk, and any new dependency approvals.
 8. Update the wiki page "Blazor-migration" (clone `https://github.com/<owner>/<repo>.wiki.git` into the scratchpad):

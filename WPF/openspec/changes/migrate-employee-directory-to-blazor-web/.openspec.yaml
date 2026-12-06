@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+# No requirement changes: every employee-directory requirement already holds in a browser (see proposal.md).
+skip_specs: true
