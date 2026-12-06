@@ -17,14 +17,16 @@ read it first. Run commands from the repo root unless a step says `WPF/`. In Git
 - MudBlazor only. Ask before any other NuGet package.
 - Never launch the WPF app. Never push to `main` or force-push.
 - Stop and report on a stop condition from the doc instead of guessing.
+- Headless runs (`scripts/run-migration.sh`) allow only the commands listed in that script. Use one plain command per
+  Bash call: no shell loops, no variable assignments (`X=...;`), no `$(...)`. Prefer the Read, Grep and Glob tools to
+  `find`, `grep` or `cat` pipelines. If a call is blocked, do not retry variants of it: use a dedicated tool, or skip
+  the step and name it in the report. A blocked step that this skill marks as a gate is a stop condition.
 
 ## Steps
 
-1. Pre-flight: `git fetch origin`, then for every merged PR whose base was not `blazor-rewrite`
-   (`gh pr list --state merged --json number,baseRefName,mergeCommit`), run
-   `git cherry origin/blazor-rewrite <mergeCommit>`. Any line that starts with `+` is a change that never reached
-   `blazor-rewrite`: stop and report the PR (a stop condition). `git cherry` compares patches, so a change that was
-   landed later with a cherry-pick passes.
+1. Pre-flight, a gate: run `bash scripts/check-stranded-prs.sh` from the repo root. Exit 0: continue. Exit 1: a merged
+   PR never reached `blazor-rewrite`; stop and report the PRs it lists (a stop condition). Exit 2, or the call is
+   blocked: the check could not run; stop and report that too. Never skip this step.
    Then pick the capability and the change name `migrate-<cap>-to-blazor-web`. Find the previous change branch
    (the newest open `migrate-*` PR's branch); base the new branch on it, or on `origin/blazor-rewrite`
    if every earlier PR is merged: `git checkout -b <change> <base>`.
@@ -48,8 +50,10 @@ read it first. Run commands from the repo root unless a step says `WPF/`. In Git
    the change folder, the evidence folder, the coverage report, the test counts, the manual rows to walk, and any new
    dependency approvals, and embeds two or three screenshots. It says the run's cost follows as a comment from
    `scripts/run-migration.sh`; never put a cost figure in the body.
-8. Update the wiki page "Blazor-Migration" (`git clone https://github.com/<owner>/<repo>.wiki.git <scratchpad>/wiki`,
-   then `git -C <scratchpad>/wiki ...`): add or update the change's row in the "Changes" table with status, PR link
-   and test counts. Commit and push the wiki. Leave the "Run cost" table to the wrapper.
+8. Update the wiki page "Blazor-Migration": clone it with exactly
+   `git clone -q https://github.com/<owner>/<repo>.wiki.git <scratchpad>/wiki` (one command, nothing piped), edit
+   `Blazor-Migration.md` with the Edit tool, then `git -C <scratchpad>/wiki add`, `commit` and `push` as separate
+   calls. Add or update the change's row in the "Changes" table with status, PR link and test counts. Leave the
+   "Run cost" table to the wrapper.
 9. Report: the PR link, test counts, manual scenarios, anything skipped, and the next capability. No cost figure: the
    wrapper reports the exact cost after the run.
