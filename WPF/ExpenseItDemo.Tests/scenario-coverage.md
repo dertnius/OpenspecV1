@@ -24,16 +24,6 @@ and the tests disagree.
 | application-shell | Exit the application | automated: window | |
 | application-shell | No Exit in the web app | web-only | Web app only. Tested in re-write/. |
 | application-shell | Show the About box | manual | Shows a blocking MessageBox. |
-| edit-box-control | Initial state | automated: window | |
-| edit-box-control | Editing state set directly | automated: window | |
-| edit-box-control | EditBox used without a template | automated: window | |
-| edit-box-control | Template supplies the text part | automated: window | |
-| edit-box-control | Click on a selected row | automated: window | |
-| edit-box-control | First click selects, second click edits | automated: window | |
-| edit-box-control | Right click is ignored | automated: window | |
-| edit-box-control | Commit with Enter | automated: window | |
-| edit-box-control | Focus leaves the editor | automated: window | |
-| edit-box-control | Mouse wheel over the list | automated: window | |
 | employee-directory | Directory contents | automated: window | |
 | employee-directory | Filter by CSG | automated: window | |
 | employee-directory | Filter by Vendor | automated: window | |

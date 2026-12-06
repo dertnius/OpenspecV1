@@ -51,7 +51,6 @@ Migration order and per-screen loop: `docs/wpf-to-blazor-sequence.html`. Name ea
 - `WPF/ExpenseItDemo/`: the WPF app. Its views are `MainWindow`, `CreateExpenseReportDialogBox`, and `ViewChartWindow`.
   Its model is `ExpenseReport`, `LineItem`, and `LineItemCollection`. Its validation rules are in `Validation/`.
 - `WPF/ExpenseItDemo.Tests/`: characterization tests: `Harness/` (one STA app, `Seed.Reset()`), one class per capability.
-- `WPF/EditBoxControlLibrary/`: a referenced library that the app does not use (see the `edit-box-control` spec).
 - `WPF/openspec/`: OpenSpec root. It holds `config.yaml`, `specs/<capability>/spec.md` (10 baseline capabilities), and `changes/`.
 - `WPF/system.md`: capability overview and known gaps. Read it before the specs.
 - `WPF/evals/`: vally evals that check `system.md` against the code. `results/` is git-ignored.
@@ -81,7 +80,7 @@ Always:
 Ask first:
 - Adding a NuGet or npm dependency, other than MudBlazor in `re-write/`.
 - Changing `WPF/openspec/config.yaml`, CI configuration, or the devcontainer setup.
-- Deleting files, or removing the unused `EditBoxControlLibrary`.
+- Deleting files.
 
 Never:
 - Commit secrets. `.devcontainer/openspec-setup.env` is committed and must stay credential-free.

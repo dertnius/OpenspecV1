@@ -16,7 +16,7 @@ The specs are the detailed source of truth. This file is the overview.
 - Each ID covers one cohesive set of requirements. Cross-cutting concerns such as
   validation and accessibility get their own ID instead of being repeated.
 - Change names (in `openspec/changes/`) are also kebab-case, but start with a verb:
-  `add-expense-deletion`, `fix-edit-box-template`.
+  `add-expense-deletion`, `remove-edit-box-control`.
 
 ## Solution layout
 
@@ -37,15 +37,10 @@ The specs are the detailed source of truth. This file is the overview.
 |   Model: ExpenseReport -> LineItemCollection -> LineItem      |
 |   Validation: EmailValidationRule, NumberValidationRule       |
 |   Styles.xaml: shared visual resources                        |
-+-------------------------------+-------------------------------+
-                                | ProjectReference (unused)
-                                v
-+---------------------------------------------------------------+
-|  EditBoxControlLibrary  (library)                             |
-|   EditBox (Control) + EditBoxAdorner                          |
-|   Themes/Generic.xaml  (empty)                                |
 +---------------------------------------------------------------+
 ```
+
+The unused `EditBoxControlLibrary` was removed by change `remove-edit-box-control`.
 
 Persistence: none. All data comes from XAML resources and is lost when the app exits.
 
@@ -62,7 +57,7 @@ Persistence: none. All data comes from XAML resources and is lost when the app e
 | 7 | `expense-chart`            | Bar chart of line items: small preview and a separate window   | `ViewChartWindow.*`, `App.xaml`, `Styles.xaml` |
 | 8 | `input-validation`         | Email and numeric (optionally fixed-length) validation rules   | `Validation/*.cs` |
 | 9 | `ui-accessibility`         | Automation names, access keys, tooltips, keyboard navigation, high-contrast colors | all `.xaml` |
-| 10| `edit-box-control`         | Reusable control that switches between view and edit modes inside a ListView | `EditBoxControlLibrary/*` |
+| 10| ~~`edit-box-control`~~     | Removed by `remove-edit-box-control`: the library was unused   | (deleted) |
 
 ## Capabilities
 
@@ -145,33 +140,15 @@ Persistence: none. All data comes from XAML resources and is lost when the app e
 - In high-contrast mode, the system colors replace the grid, header, cell, chart, and input colors.
   Employee list items get a dotted focus rectangle.
 
-### 10. `edit-box-control`
-- `EditBox` has `Value` (object, default null) and `IsEditing` (bool, default false; read-only to callers) dependency properties.
-- **No default template.** Without a template from the consumer it renders nothing and never edits.
-  A consumer template must contain a `TextBlock` named `PART_TextBlockPart`, and the control must sit inside a `ListViewItem`.
-- Edit mode starts on a left-button release over the control (unhandled) in either case:
-  - The mouse entered while the row was already selected.
-  - An earlier release happened over the selected row, so the first click selects the row and the second edits it.
-
-  In both cases the mouse must not have left the control in between. Right and middle clicks are ignored.
-- The editing `TextBox` lives in an adorner (`EditBoxAdorner`) over `PART_TextBlockPart`. It is bound two-way to that
-  TextBlock's `Text` and updated on every keystroke.
-- Edit mode ends on any of these:
-  - Enter or F2.
-  - Lost focus.
-  - The mouse wheel over the ListView.
-  - The ListView scrolling while the left button is held.
-  - A ListView or column size change.
-
-  Esc does not revert the edit.
+### 10. ~~`edit-box-control`~~
+- Removed by change `remove-edit-box-control`. The app referenced `EditBoxControlLibrary` but never used the
+  control, and without a consumer template it rendered nothing. The code stays in git history before that change.
 
 ## Gaps and inconsistencies to settle in the specs
 
 These are places where it is unclear what the system *should* do. Per AGENTS.md, decide the spec first.
 
-1. **`edit-box-control` is unused and renders nothing.** `Themes/Generic.xaml` is empty, so there is
-   no default template and the control draws nothing and never edits. It can only be used with a template
-   supplied by the consumer. ExpenseItDemo references the project but never uses the control. Keep it, fix it, or remove it?
+1. ~~**`edit-box-control` is unused and renders nothing.**~~ Resolved: removed with the library (change `remove-edit-box-control`).
 2. **Removing a row leaves the total stale.** The Delete key removes rows (DataGrid default), but
    `TotalExpenses` is only raised when a `Cost` changes, not when the collection changes.
 3. **Cancel doesn't cancel.** The dialog edits the shared `ExpenseData` directly.
@@ -186,9 +163,7 @@ These are places where it is unclear what the system *should* do. Per AGENTS.md,
 10. **Sorting the grid re-sorts the chart.** The grid, the chart preview and chart windows share one view of
     `LineItems`, so sorting by a column reorders the bars too. Found by the tests. The specs now describe this
     (change `add-characterization-tests`). Whether the chart *should* keep line item order is still open.
-11. **`EditBox.IsEditing` is writable by callers.** Only the CLR setter is private. The dependency property is
-    registered as an ordinary writable property, so `SetValue(EditBox.IsEditingProperty, true)` works and skips showing
-    the editor. Found by the tests. The spec now describes this; whether to make it read-only is still open.
+11. ~~**`EditBox.IsEditing` is writable by callers.**~~ Resolved: the control was removed (change `remove-edit-box-control`).
 
 ## Next steps
 

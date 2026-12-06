@@ -10,11 +10,6 @@
 
   <ItemGroup>
     <AppDesigner Include="Properties\" />
-    <ProjectReference Include="..\EditBoxControlLibrary\EditBoxControlLibrary.csproj">
-      <Project>{558eee03-6927-4fe6-aeb6-972769960849}</Project>
-      <Name>EditBoxControlLibrary</Name>
-      <SetTargetFramework>TargetFramework=$(TargetFramework)</SetTargetFramework>
-    </ProjectReference>
     <Resource Include="Watermark.png" />
   </ItemGroup>
 

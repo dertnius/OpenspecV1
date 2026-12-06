@@ -11,10 +11,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ExpenseItDemo\ExpenseItDemo.csproj" />
-    <!-- Same SetTargetFramework as ExpenseItDemo's reference, so MSBuild builds the library once, not twice in parallel. -->
-    <ProjectReference Include="..\EditBoxControlLibrary\EditBoxControlLibrary.csproj">
-      <SetTargetFramework>TargetFramework=$(TargetFramework)</SetTargetFramework>
-    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
