@@ -59,7 +59,7 @@
   Scenario-coverage rows: none, because `skip_specs` adds no scenario. Evidence: the generated `AGENTS.md` and
   playbook for `-Path WPF`, attached to the PR as a collapsed block, not committed.
   Verify: all green, with test counts unchanged from `blazor-rewrite`.
-- [ ] 5.3 Stage explicit paths, commit, push with `git push -u origin add-wpf-migration-agents-md-generator`, and
+- [x] 5.3 Stage explicit paths, commit, push with `git push -u origin add-wpf-migration-agents-md-generator`, and
   open the PR against `blazor-rewrite`. The body links the change folder and lists any manual check from 4.2.
   Verify: the PR is open with base `blazor-rewrite`.
 
