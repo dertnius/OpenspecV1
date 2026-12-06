@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+# Test tooling and evidence only (FlaUI UI test project, baseline screenshots, PDF, video); no requirement changes.
+skip_specs: true

@@ -21,3 +21,6 @@ re-write/.vscode/
 
 # Headless migration run results (scripts/run-migration.sh)
 loop-run*.json
+
+# WPF baseline video (scripts/Run-WpfUiBaseline.ps1); too large to commit, attach it to the PR by hand
+WPF/evidence/**/*.mp4
