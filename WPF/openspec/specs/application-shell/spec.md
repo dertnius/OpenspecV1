@@ -62,8 +62,8 @@ The main screen SHALL show a menu bar with a File menu and a Help menu. On the d
 - **WHEN** the user opens the Help menu
 - **THEN** the item "About ExpenseIt Standalone" is listed
 
-### Requirement: Create Expense Report command
-The application SHALL provide a Create Expense Report command, triggered from the File menu or the "Create Expense Report" button, and on the desktop also by the `Ctrl+Shift+C` shortcut. The command SHALL open the Create Expense Report dialog modally, owned by the main screen. Until that dialog is available in the web app, the web app SHALL show the menu item and the button disabled, with the tooltip "Not migrated yet".
+### Requirement: Open the Create Expense Report dialog
+The application SHALL provide a Create Expense Report command, triggered from the File menu or the "Create Expense Report" button. On the desktop it SHALL also be triggered by the `Ctrl+Shift+C` shortcut; in the web app, by the command bar (see "Command bar"). The command SHALL open the Create Expense Report dialog modally, owned by the main screen: on the desktop as a window centered on the main window, in the web app as an overlay on the main screen.
 
 #### Scenario: Open the dialog with the keyboard shortcut
 - **GIVEN** the main window has focus
@@ -75,11 +75,20 @@ The application SHALL provide a Create Expense Report command, triggered from th
 - **WHEN** the user clicks "Create Expense Report"
 - **THEN** the Create Expense Report dialog opens modally
 
-#### Scenario: Create is unavailable in the web app
-- **GIVEN** the main screen of the web app is shown and the dialog is not yet migrated
-- **WHEN** the user looks at the "Create Expense Report" button and the File menu
-- **THEN** the button and the "Create Expense Report..." menu item are disabled
-- **AND** hovering over the button shows the tooltip "Not migrated yet"
+### Requirement: Command bar
+In the web app, pressing `Ctrl+K` on the main screen SHALL open a command bar that lists the available commands and filters them by the typed text. Choosing a command, by clicking it or by pressing Enter for the first listed command, SHALL close the command bar and run the command. The command bar SHALL offer the command "Create Expense Report". Esc SHALL close the command bar without running a command.
+
+#### Scenario: Open the command bar with Ctrl+K
+- **GIVEN** the main screen of the web app is shown
+- **WHEN** the user presses `Ctrl+K`
+- **THEN** the command bar opens with focus in its search field
+- **AND** it lists the command "Create Expense Report"
+
+#### Scenario: Create Expense Report from the command bar
+- **GIVEN** the command bar is open
+- **WHEN** the user types `create` and presses Enter
+- **THEN** the command bar closes
+- **AND** the Create Expense Report dialog opens modally
 
 ### Requirement: Exit command
 On the desktop, the File > Exit command SHALL close the main window, which ends the application. The web app SHALL NOT offer an Exit command, because the browser, not the page, closes a tab.

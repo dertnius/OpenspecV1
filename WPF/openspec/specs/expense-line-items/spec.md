@@ -55,7 +55,7 @@ The user SHALL be able to edit the type, description, and cost of any line item 
 - **AND** the line item's cost is not changed
 
 ### Requirement: Remove a line item with the Delete key
-The expense grid SHALL remove the selected line items from the report when the user presses Delete while no cell is being edited (DataGrid default `CanUserDeleteRows`). No button or menu item SHALL be provided for removal.
+The expense grid SHALL remove the selected line items from the report when the user presses Delete while no cell is being edited. No button or menu item SHALL be provided for removal.
 
 #### Scenario: Delete a row
 - **GIVEN** the dialog is open with 5 line items and the "Taxi" row is selected, not in edit mode
@@ -63,7 +63,7 @@ The expense grid SHALL remove the selected line items from the report when the u
 - **THEN** the report has 4 line items and "Taxi" is no longer listed
 
 ### Requirement: Grid column interaction
-The expense grid SHALL let the user sort by a column by clicking its header, reorder columns by dragging, and resize columns (DataGrid defaults). Sorting SHALL NOT change the order of line items in the report. Because the grid, the chart preview and chart windows share one sorted view of the line items, sorting the grid SHALL also reorder the chart's bars in the same way.
+The expense grid SHALL let the user sort by a column by clicking its header, reorder columns by dragging, and resize columns. Sorting SHALL NOT change the order of line items in the report. Because the grid, the chart preview and chart windows share one sorted view of the line items, sorting the grid SHALL also reorder the chart's bars in the same way.
 
 #### Scenario: Sort by cost
 - **GIVEN** the dialog is open with the seed line items
