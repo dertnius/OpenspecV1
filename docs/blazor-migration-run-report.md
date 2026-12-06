@@ -9,7 +9,7 @@ What the agent did, with which tools, and what it cost, for the first run of the
 |---|---|---|---|---|---|---|
 | 1 | `add-blazor-web-shell` | [#1](https://github.com/dertnius/OpenspecV1/pull/1) | `blazor-rewrite` | `application-shell` | 9 | 15 (6 / 2 / 7) |
 | 2 | `migrate-employee-profile-to-blazor-web` | [#2](https://github.com/dertnius/OpenspecV1/pull/2) | #1 | `employee-profile`, `input-validation` | 29 | 34 (26 / 0 / 8) |
-| 3 | `migrate-employee-directory-to-blazor-web` | #3 | #2 | `employee-directory` | 35 | 40 (32 / 0 / 8) |
+| 3 | `migrate-employee-directory-to-blazor-web` | [#3](https://github.com/dertnius/OpenspecV1/pull/3) | #2 | `employee-directory` | 35 | 40 (32 / 0 / 8) |
 
 After change 3: WPF 68 tests passed, web 35 tests passed (16 unit, 16 e2e, 2 support, 1 coverage gate), all four
 OpenSpec validations strict-clean, both builds `-warnaserror` clean, 33 evidence screenshots committed.
