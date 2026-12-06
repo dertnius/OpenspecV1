@@ -88,7 +88,7 @@ Scratch output goes to `<scratchpad>/sysmd/<run>`, never into this repo's tree. 
   adds no scenario. Evidence: the `-Path WPF` skeleton, `compare.md` and the 3.4 result, attached to the PR as
   collapsed blocks, not committed.
   Verify: all green, with test counts unchanged from `blazor-rewrite`.
-- [ ] 5.3 Stage explicit paths, commit, push with `git push -u origin add-wpf-system-md-generator`, and open the PR
+- [x] 5.3 Stage explicit paths, commit, push with `git push -u origin add-wpf-system-md-generator`, and open the PR
   against `blazor-rewrite`. The body links the change folder and lists the manual checks (Linux run, 3.4 if manual).
   Verify: the PR is open with base `blazor-rewrite`.
 
