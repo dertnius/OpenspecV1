@@ -81,6 +81,47 @@ public sealed class EmployeeProfileE2ETests(WebAppFixture app)
         await Evidence.ScreenshotAsync(second, "application-shell / Browser tabs have separate reports");
     }
 
+    [Fact(DisplayName = "application-shell / Windows share one report")]
+    public async Task Windows_share_one_report()
+    {
+        var page = await app.OpenMainScreenAsync();
+        await CommitEmailAsync(page, "jane@contoso.com");
+
+        await OpenCreateDialogAsync(page);
+
+        await Expect(page.Locator("#dialog-email-alias")).ToHaveValueAsync("jane@contoso.com");
+
+        await Evidence.ScreenshotAsync(page, "application-shell / Windows share one report");
+    }
+
+    [Fact(DisplayName = "employee-profile / Profile values carried into the dialog")]
+    public async Task Profile_values_carried_into_the_dialog()
+    {
+        var page = await app.OpenMainScreenAsync();
+        await CommitEmailAsync(page, "jane@contoso.com");
+        await page.Locator("div.mud-input-control.mud-select", new() { Has = page.Locator("#cost-center") }).ClickAsync();
+        await page.Locator(".mud-popover-open .mud-list-item", new() { HasText = "Marketing" }).ClickAsync();
+        await Expect(page.Locator("#cost-center")).ToHaveValueAsync("Marketing");
+
+        await OpenCreateDialogAsync(page);
+
+        var alias = page.Locator("#dialog-email-alias");
+        var costCenter = page.Locator("#dialog-cost-center");
+        await Expect(alias).ToHaveValueAsync("jane@contoso.com");
+        await Expect(costCenter).ToHaveValueAsync("4034");
+        await Expect(alias).Not.ToBeEditableAsync();
+        await Expect(page.Locator("#dialog-employee-number")).Not.ToBeEditableAsync();
+        await Expect(costCenter).Not.ToBeEditableAsync();
+
+        await Evidence.ScreenshotAsync(page, "employee-profile / Profile values carried into the dialog");
+    }
+
+    private static async Task OpenCreateDialogAsync(IPage page)
+    {
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create Expense Report" }).ClickAsync();
+        await ApplicationShellE2ETests.ExpectCreateDialogOpenAsync(page);
+    }
+
     private static ILocator Email(IPage page) => page.Locator("#email");
 
     private static ILocator EmployeeNumber(IPage page) => page.Locator("#employee-number");

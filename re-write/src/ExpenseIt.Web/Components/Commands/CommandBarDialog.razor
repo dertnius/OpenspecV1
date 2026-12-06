@@ -1,0 +1,52 @@
+@* The command bar's overlay: a search field and the commands whose name contains the typed text. Enter runs the first
+   listed command, a click runs the clicked one; either closes the overlay with the command's name. Esc closes it
+   without a command. *@
+
+<MudDialog>
+    <DialogContent>
+        <MudTextField @ref="_search" T="string" Value="_filter" ValueChanged="v => _filter = v ?? string.Empty"
+                      Immediate="true" Variant="Variant.Outlined" Placeholder="Type a command"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                      InputId="command-search" aria-label="Command" OnKeyDown="OnKeyDown" />
+        <MudList T="string" Dense="true" aria-label="Commands" Class="mt-2" data-testid="command-list">
+            @foreach (var name in Matches)
+            {
+                <MudListItem T="string" Text="@name" OnClick="() => Run(name)" />
+            }
+        </MudList>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    private string _filter = "";
+    private MudTextField<string> _search = null!;
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter]
+    public IReadOnlyList<string> Commands { get; set; } = [];
+
+    private IEnumerable<string> Matches =>
+        Commands.Where(c => c.Contains(_filter.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    // The overlay is opened with DefaultFocus.None, so this is the only thing that moves focus: AutoFocus and the
+    // dialog's focus trap raced each other and sometimes left the field unfocused.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _search.FocusAsync();
+        }
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter" && Matches.FirstOrDefault() is { } first)
+        {
+            Run(first);
+        }
+    }
+
+    private void Run(string name) => MudDialog.Close(DialogResult.Ok(name));
+}

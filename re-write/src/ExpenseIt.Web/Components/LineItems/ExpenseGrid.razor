@@ -1,0 +1,271 @@
+@using ExpenseIt.Web.Validation
+@implements IAsyncDisposable
+@inject ExpenseReport Report
+@inject IJSRuntime JS
+
+@* The expense grid (expense-line-items spec). MudDataGrid sorts, reorders and resizes the columns on its own view, so
+   the report's order never changes. Cells are display-only until the user double-clicks one or presses F2, so a
+   selected row that is not being edited exists, which the Delete key needs. Cost keeps its text in a buffer and
+   writes to the item only when the number rule passes, like the desktop binding. Negative costs pass the rule (gap 6),
+   and an invalid cost shows a red outline only, its message going to assistive technology (gap 7). *@
+
+<div class="expense-grid" aria-label="Expense Report" role="group">
+    <MudDataGrid @ref="_grid" T="LineItem" Items="Report.LineItems" Dense="true" Hover="true" Outlined="true"
+                 SortMode="SortMode.Single" Filterable="false" ShowColumnOptions="false"
+                 DragDropColumnReordering="true" ColumnResizeMode="ResizeMode.Column"
+                 RowClick="OnRowClick" RowClassFunc="RowClass" data-testid="expense-grid">
+        <Columns>
+            <PropertyColumn Property="x => x.Type" Title="Expense type" CellStyle="padding: 0">
+                <CellTemplate>@Cell(context.Item, TypeColumn)</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Description" Title="Description" CellStyle="padding: 0">
+                <CellTemplate>@Cell(context.Item, DescriptionColumn)</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Cost" Title="Cost" CellStyle="padding: 0"
+                            HeaderClass="expense-grid-cost-header">
+                <CellTemplate>@Cell(context.Item, CostColumn)</CellTemplate>
+            </PropertyColumn>
+        </Columns>
+    </MudDataGrid>
+</div>
+
+@code {
+    public const string TypeColumn = "type";
+    public const string DescriptionColumn = "description";
+    public const string CostColumn = "cost";
+
+    private static readonly NumberRule CostRule = new();
+
+    private MudDataGrid<LineItem> _grid = null!;
+    private readonly HashSet<LineItem> _selection = new();
+    private LineItem? _anchor;
+    private string? _focusCell;
+    private IJSObjectReference? _module;
+
+    // The cell in edit mode, the text the editor shows, its value before the edit, and the cost rule's message.
+    private (LineItem Item, string Column)? _editing;
+    private string _editText = "";
+    private string _original = "";
+    private string? _editError;
+
+    /// <summary>The selected line items, for tests and later changes.</summary>
+    public IReadOnlyCollection<LineItem> Selection => _selection;
+
+    /// <summary>
+    ///     Appends a line item with the defaults, selects it and focuses its Expense type cell
+    ///     (expense-line-items, "Add expense").
+    /// </summary>
+    public void AddExpense()
+    {
+        EndEditIfValid();
+        var item = new LineItem();
+        Report.LineItems.Add(item);
+        _selection.Clear();
+        _selection.Add(item);
+        _anchor = item;
+        _focusCell = CellKey(item, TypeColumn);
+        StateHasChanged();
+    }
+
+    /// <summary>The key a cell carries in <c>data-cell</c>: column and the item's index in the report.</summary>
+    public string CellKey(LineItem item, string column) => $"{column}-{Report.LineItems.IndexOf(item)}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusCell is { } key)
+        {
+            _focusCell = null;
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./Components/LineItems/ExpenseGrid.razor.js");
+            if (_module != null)
+            {
+                await _module.InvokeVoidAsync("focusCell", key);
+            }
+        }
+    }
+
+    private RenderFragment Cell(LineItem item, string column) =>
+        @<text>
+            @if (_editing is { } e && e.Item == item && e.Column == column)
+            {
+                var errorId = $"{CellKey(item, column)}-error";
+                <MudTextField T="string" Value="_editText" ValueChanged="OnEditTextChanged" Immediate="true"
+                              AutoFocus="true" Variant="Variant.Outlined" Margin="Margin.Dense" Class="ma-1"
+                              Error="@(_editError != null)" InputId="@($"{CellKey(item, column)}-editor")"
+                              aria-label="@ColumnTitle(column)"
+                              aria-describedby="@(_editError != null ? errorId : null)"
+                              OnKeyDown="OnEditorKeyDown" OnBlur="OnEditorBlur" />
+                <span id="@errorId" hidden>@_editError</span>
+            }
+            else
+            {
+                <div class="expense-grid-cell @(column == CostColumn ? "expense-grid-cost" : "")" tabindex="0"
+                     data-cell="@CellKey(item, column)"
+                     @ondblclick="() => BeginEdit(item, column)"
+                     @onkeydown="args => OnCellKeyDown(args, item, column)">
+                    @Text(item, column)
+                </div>
+            }
+        </text>;
+
+    private static string ColumnTitle(string column) => column switch
+    {
+        TypeColumn => "Expense type",
+        DescriptionColumn => "Description",
+        _ => "Cost",
+    };
+
+    private static string Text(LineItem item, string column) => column switch
+    {
+        TypeColumn => item.Type,
+        DescriptionColumn => item.Description,
+        _ => item.Cost.ToString(),
+    };
+
+    private string RowClass(LineItem item, int index) => _selection.Contains(item) ? "expense-grid-selected" : "";
+
+    private void OnRowClick(DataGridRowClickEventArgs<LineItem> args)
+    {
+        var item = args.Item;
+        if (args.MouseEventArgs.CtrlKey || args.MouseEventArgs.MetaKey)
+        {
+            if (!_selection.Remove(item))
+            {
+                _selection.Add(item);
+            }
+
+            _anchor = item;
+        }
+        else if (args.MouseEventArgs.ShiftKey && _anchor != null)
+        {
+            var view = _grid.FilteredItems.ToList();
+            int from = view.IndexOf(_anchor), to = view.IndexOf(item);
+            if (from >= 0 && to >= 0)
+            {
+                _selection.Clear();
+                _selection.UnionWith(view.Skip(Math.Min(from, to)).Take(Math.Abs(to - from) + 1));
+            }
+        }
+        else
+        {
+            _selection.Clear();
+            _selection.Add(item);
+            _anchor = item;
+        }
+    }
+
+    private void OnCellKeyDown(KeyboardEventArgs args, LineItem item, string column)
+    {
+        if (args.Key == "F2")
+        {
+            BeginEdit(item, column);
+        }
+        else if (args.Key == "Delete" && _editing == null && _selection.Count > 0)
+        {
+            foreach (var selected in _selection.ToList())
+            {
+                Report.LineItems.Remove(selected);
+            }
+
+            _selection.Clear();
+            _anchor = null;
+        }
+    }
+
+    private void BeginEdit(LineItem item, string column)
+    {
+        if (!EndEditIfValid())
+        {
+            return;
+        }
+
+        _selection.Clear();
+        _selection.Add(item);
+        _anchor = item;
+        _editing = (item, column);
+        _editText = Text(item, column);
+        _original = _editText;
+        _editError = null;
+    }
+
+    private void OnEditTextChanged(string? value)
+    {
+        if (_editing is not { } e)
+        {
+            return;
+        }
+
+        _editText = value ?? "";
+        switch (e.Column)
+        {
+            case TypeColumn:
+                e.Item.Type = _editText;
+                break;
+            case DescriptionColumn:
+                e.Item.Description = _editText;
+                break;
+            default:
+                _editError = CostRule.Validate(_editText);
+                if (_editError == null)
+                {
+                    e.Item.Cost = int.Parse(_editText);
+                }
+
+                break;
+        }
+    }
+
+    private void OnEditorKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            EndEditIfValid();
+        }
+        else if (args.Key == "Escape" && _editing is { } e)
+        {
+            // Restore the value from before the edit.
+            OnEditTextChanged(_original);
+            _editing = null;
+            _editError = null;
+            _focusCell = CellKey(e.Item, e.Column);
+        }
+    }
+
+    private void OnEditorBlur(FocusEventArgs args) => EndEditIfValid(refocus: false);
+
+    /// <summary>Ends the edit unless the cost is invalid, which keeps the cell in edit mode like the desktop grid.</summary>
+    private bool EndEditIfValid(bool refocus = true)
+    {
+        if (_editing is not { } e)
+        {
+            return true;
+        }
+
+        if (_editError != null)
+        {
+            return false;
+        }
+
+        _editing = null;
+        if (refocus)
+        {
+            _focusCell = CellKey(e.Item, e.Column);
+        }
+
+        return true;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module != null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit is gone; nothing to release.
+            }
+        }
+    }
+}

@@ -81,7 +81,8 @@ Stop the loop and report instead of guessing when:
 
 Done by the first three changes: `application-shell`, `employee-profile`, `input-validation` (all its scenarios; the
 dialog change still has to apply the number rule to the Cost column, which the "Rule usage" requirement names but no
-scenario tests), `employee-directory`.
+scenario tests), `employee-directory`. Then change 4 below (`expense-line-items`, the dialog and the Ctrl+K command
+bar), whose PR is open until merged.
 
 Remaining, in dependency order:
 

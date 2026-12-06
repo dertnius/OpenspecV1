@@ -9,5 +9,5 @@ public static class MigrationStatus
     public const string NotMigratedTooltip = "Not migrated yet";
 
     /// <summary>The Create Expense Report dialog (expense-line-items and related capabilities).</summary>
-    public static bool CreateExpenseReportDialog => false;
+    public static bool CreateExpenseReportDialog => true;
 }

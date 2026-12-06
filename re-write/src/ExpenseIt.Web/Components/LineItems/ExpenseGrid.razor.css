@@ -1,0 +1,24 @@
+.expense-grid ::deep .expense-grid-cell {
+    padding: 6px 16px;
+    min-height: 2rem;
+    outline: none;
+}
+
+.expense-grid ::deep .expense-grid-cell:focus-visible,
+.expense-grid ::deep .expense-grid-cell:focus {
+    outline: 1px dotted var(--mud-palette-text-primary);
+    outline-offset: -2px;
+}
+
+.expense-grid ::deep .expense-grid-cost {
+    text-align: right;
+}
+
+/* MudDataGrid's header title spans the whole column, so align its text. */
+.expense-grid ::deep .expense-grid-cost-header .sortable-column-header {
+    text-align: right;
+}
+
+.expense-grid ::deep tr.expense-grid-selected > td {
+    background-color: var(--mud-palette-primary-hover);
+}

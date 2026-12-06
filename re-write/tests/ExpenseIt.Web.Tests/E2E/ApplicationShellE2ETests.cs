@@ -87,29 +87,58 @@ public sealed class ApplicationShellE2ETests(WebAppFixture app)
         await Expect(dialog).ToHaveCountAsync(0);
     }
 
-    [Fact(DisplayName = Capability + " / Create is unavailable in the web app")]
-    public async Task Create_is_unavailable_in_the_web_app()
+    [Fact(DisplayName = Capability + " / Open the dialog from the button")]
+    public async Task Open_the_dialog_from_the_button()
     {
         var page = await app.OpenMainScreenAsync();
 
-        var button = page.GetByRole(AriaRole.Button, new() { Name = "Create Expense Report" });
-        await Expect(button).ToBeDisabledAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create Expense Report" }).ClickAsync();
 
-        await FileMenu(page).ClickAsync();
-        var item = page.GetByRole(AriaRole.Menuitem, new() { Name = "Create Expense Report..." });
-        await Expect(item).ToBeVisibleAsync();
-        await Expect(item).ToHaveAttributeAsync("aria-disabled", "true");
-        await page.Mouse.ClickAsync(900, 600); // close the menu by clicking outside it
-        await Expect(item).ToHaveCountAsync(0);
+        await ExpectCreateDialogOpenAsync(page);
 
-        // A disabled button gets no pointer events, so the tooltip listens on its wrapper.
-        await page.Locator(".mud-tooltip-root", new() { Has = button }).HoverAsync();
-        // MudTooltip renders its popover without role="tooltip", so find the open one by its classes.
-        var tooltip = page.Locator(".mud-tooltip.mud-popover-open");
-        await Expect(tooltip).ToBeVisibleAsync();
-        await Expect(tooltip).ToHaveTextAsync("Not migrated yet");
+        await Evidence.ScreenshotAsync(page, Capability + " / Open the dialog from the button");
+    }
 
-        await Evidence.ScreenshotAsync(page, Capability + " / Create is unavailable in the web app");
+    [Fact(DisplayName = Capability + " / Open the command bar with Ctrl+K")]
+    public async Task Open_the_command_bar_with_Ctrl_K()
+    {
+        var page = await app.OpenMainScreenAsync();
+
+        await page.Keyboard.PressAsync("Control+k");
+
+        await Expect(page.GetByRole(AriaRole.Dialog)).ToBeVisibleAsync();
+        await Expect(page.Locator("#command-search")).ToBeFocusedAsync();
+        await Expect(page.GetByTestId("command-list")).ToContainTextAsync("Create Expense Report");
+
+        await Evidence.ScreenshotAsync(page, Capability + " / Open the command bar with Ctrl+K");
+    }
+
+    [Fact(DisplayName = Capability + " / Create Expense Report from the command bar")]
+    public async Task Create_Expense_Report_from_the_command_bar()
+    {
+        var page = await app.OpenMainScreenAsync();
+        await page.Keyboard.PressAsync("Control+k");
+        var search = page.Locator("#command-search");
+        await Expect(search).ToBeFocusedAsync();
+
+        await search.PressSequentiallyAsync("create");
+        await search.PressAsync("Enter");
+
+        await Expect(search).ToHaveCountAsync(0);
+        await ExpectCreateDialogOpenAsync(page);
+
+        await Evidence.ScreenshotAsync(page, Capability + " / Create Expense Report from the command bar");
+    }
+
+    /// <summary>The Create Expense Report dialog is the only dialog, modal over the main screen.</summary>
+    internal static async Task ExpectCreateDialogOpenAsync(IPage page)
+    {
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await Expect(dialog).ToHaveCountAsync(1);
+        await Expect(dialog).ToContainTextAsync("Create Expense Report");
+        await Expect(dialog.GetByTestId("expense-grid")).ToBeVisibleAsync();
+        await Expect(page.Locator(".mud-overlay")).ToBeVisibleAsync();
+        await Expect(dialog).ToHaveAttributeAsync("aria-modal", "true");
     }
 
     private static ILocator FileMenu(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "File", Exact = true });
