@@ -173,7 +173,8 @@ $rel = @{}
 foreach ($f in $files) { $rel[$f] = Get-Rel $Root $f }
 $text = @{}
 function Get-Text([string] $File) {
-    if (-not $text.ContainsKey($File)) { $text[$File] = ([IO.File]::ReadAllText($File) -replace "`r`n", "`n") }
+    # CRLF and lone CR both become LF, as the XML parser counts them, so line numbers agree everywhere.
+    if (-not $text.ContainsKey($File)) { $text[$File] = ([IO.File]::ReadAllText($File) -replace "`r`n?", "`n") }
     return $text[$File]
 }
 
@@ -408,7 +409,9 @@ $Bearing = @('Label', 'Button', 'MenuItem', 'RadioButton', 'CheckBox', 'AccessTe
 $Events = @('Click', 'Checked', 'Unchecked', 'Loaded', 'Unloaded', 'Closing', 'Closed', 'KeyDown', 'KeyUp', 'PreviewKeyDown',
     'GotFocus', 'LostFocus', 'GotKeyboardFocus', 'SelectionChanged', 'TextChanged', 'MouseDoubleClick', 'MouseDown',
     'MouseUp', 'MouseLeftButtonDown', 'Executed', 'CanExecute', 'ValueChanged', 'DropDownClosed', 'Initialized',
-    'ContentRendered', 'Activated', 'Drop', 'SizeChanged')
+    'ContentRendered', 'Activated', 'Deactivated', 'Drop', 'SizeChanged', 'StateChanged', 'LocationChanged')
+# Also any routed input event (Preview*, Mouse*, Touch*, Key*, Stylus*, Drag*) and any *Changed event.
+$EventPattern = '^(Preview\w+|(Mouse|Touch|Key|Stylus|Drag|Manipulation)\w+|\w+Changed|\w+Opened|\w+Closed)$'
 
 function Get-InnerText($El) {
     $parts = foreach ($n in $El.Nodes()) {
@@ -445,8 +448,10 @@ foreach ($v in $views) {
         $ln = $el.Name.LocalName
         foreach ($a in $el.Attributes()) {
             $an = $a.Name.LocalName
-            if ($a.Name.NamespaceName -eq '' -and $Events -contains $an -and $a.Value -match '^\w+$') {
-                $handlers.Add("$an=$($a.Value) (line $(Get-XLine $el))")
+            if ($a.Name.NamespaceName -eq '' -and ($Events -contains $an -or $an -match $EventPattern)) {
+                # A code-behind handler name, or an event bound to a view-model method ("{Event:Binding OnClosing}").
+                if ($a.Value -match '^[A-Za-z_]\w*$') { $handlers.Add("$an=$($a.Value) (line $(Get-XLine $el))") }
+                elseif ($a.Value -match '^\{[\w:]*Binding\s+(?:Path=)?(\w+)') { $handlers.Add("$an=binding $($Matches[1]) (line $(Get-XLine $el))") }
             }
             if ($an -eq 'AutomationProperties.Name') { $v.automationNames++ }
             if ($an -eq 'ToolTip') { $v.toolTips++ }
@@ -705,7 +710,8 @@ $PersistencePatterns = [ordered]@{
     'http'             = '\bHttpClient\b|\bWebClient\b|\bHttpWebRequest\b'
     'settings'         = '\bSettings\.Default\b'
     'isolated-storage' = '\bIsolatedStorage\w*\b'
-    'registry'         = '\bRegistry\.(CurrentUser|LocalMachine)\b'
+    'registry'         = '\bRegistry\.(CurrentUser|LocalMachine)\b|\bRegistryKey\.OpenBaseKey\b|\.(Open|Create)SubKey\s*\('
+    'app-data'         = '\.(Local|Roaming)Settings\b|\bSpecialFolder\.(Local)?ApplicationData\b'
     'serialization'    = '\b(XmlSerializer|BinaryFormatter|DataContractSerializer)\b|\bJsonSerializer\.(Serialize|Deserialize)\b|\bJsonConvert\.(Serialize|Deserialize)Object\b'
 }
 $persistence = [System.Collections.Generic.List[object]]::new()
@@ -713,7 +719,8 @@ foreach ($f in $csFiles) {
     $lines = (Get-Text $f) -split "`n"
     for ($i = 0; $i -lt $lines.Count; $i++) {
         $l = $lines[$i]
-        if ($l -match '^\s*(//|\*|using\s)') { continue }
+        # Skip comments and using directives (not using statements: "using (var key = Registry...)" counts).
+        if ($l -match '^\s*(//|\*|using\s+(static\s+)?[\w.]+(\s*=\s*[\w.<>]+)?\s*;)') { continue }
         foreach ($k in $PersistencePatterns.Keys) {
             $m = [regex]::Match($l, $PersistencePatterns[$k])
             if ($m.Success) { $persistence.Add([pscustomobject]@{ kind = $k; match = $m.Value.Trim(); file = $rel[$f]; line = $i + 1 }) }
@@ -859,7 +866,7 @@ foreach ($p in ($projects | Where-Object { -not $_.testFramework })) {
     $box.Add("$($p.name)  ($($p.outputType), $($p.targetFramework), assembly $($p.assemblyName)$refs)")
 }
 $box.Add('')
-if ($startup) { $box.Add("Startup: $($startup.view)  ($($startup.how), $($startup.file))") } else { $box.Add('Startup: <not found>') }
+if ($startup) { $box.Add("Startup: $($startup.view)  ($(if ($startup.how -eq 'code') { 'first view created by the Application class; it may start hidden' } else { $startup.how }), $($startup.file))") } else { $box.Add('Startup: <not found>') }
 foreach ($n in $navigation) { $box.Add("  $($n.from) --$($n.mode)--> $($n.to)") }
 $unreached = @($views | Where-Object { $_.name -ne $startupView } |
     Where-Object { $vn = $_.name; -not ($navigation | Where-Object { $_.to -eq $vn }) } | ForEach-Object { $_.name })
@@ -903,7 +910,9 @@ else {
 Add-Fill 'confirm persistence: where data comes from at startup and whether anything is saved; state it in one sentence' @($persistence | ForEach-Object { $_.file })
 Add-Line
 if ($dataProviders.Count -gt 0) {
-    Add-Line '### Seed data'
+    Add-Line '### Inline data'
+    Add-Line
+    Add-Line 'Data declared in XAML resources: seed values the app starts with, or static tables such as themes.'
     Add-Line
     foreach ($d in $dataProviders) {
         $extra = @(foreach ($k in $d.detail.Keys) { if ($k -ne 'values' -and $d.detail[$k]) { "$k ``$($d.detail[$k])``" } })
@@ -1040,11 +1049,12 @@ foreach ($c in $caps) {
                         "Alt+$($_.key) ($($_.label)$(if ($_.scope -ne 'window') { ", $($_.scope)" }))$(if ($_.duplicate) { ' DUPLICATE' })" })
                 Add-Line "- $(Q $v.name): $($v.automationNames) automation names, $($v.toolTips) tooltips, $($v.systemColors) SystemColors references$(if ($ak.Count) { '; access keys ' + ($ak -join ', ') })."
             }
-            Add-Fill 'keyboard navigation, tab order, what duplicate access keys do, tooltips and high-contrast behavior' $c.sources
+            $dupText = if ($accessKeys | Where-Object { $_.duplicate } | Select-Object -First 1) { 'what each duplicate access key does, ' } else { '' }
+            Add-Fill "keyboard navigation and tab order, $($dupText)tooltips and high-contrast behavior" $c.sources
         }
         'data' {
             $d = $c.ref
-            Add-Line "- $($d.kind) $(Q $d.key) at $(At $d), $($d.count) records, used by $(@($d.usedBy) -join ', ') (see Seed data)."
+            Add-Line "- $($d.kind) $(Q $d.key) at $(At $d), $($d.count) records, used by $(@($d.usedBy) -join ', ') (see Inline data)."
             Add-Fill "how $($d.key) is shared between views and when a change in one view shows in another" $c.sources
         }
     }
@@ -1093,21 +1103,31 @@ Your job is to answer all of them. Ask the agent: "follow docs/system-md-fill.md
 ## Rules
 
 1. Read `docs/wpf-inventory.json` first. It is the checklist: every view, command, menu item, validation rule and data
-   provider in it must appear in the capability map, or the map must say why it is left out.
-2. Answer each FILL comment from the files it names as `sources`, and open more files when you need them. Write the
-   answer in place of the comment, as short bullets. Name the source as `file:line` when a reader would want to check.
-3. Do not change a line that has no FILL comment, unless it is wrong. If a generated fact is wrong, fix it and say so
-   in the pull request.
+   provider in it must appear in the capability map, or the map must say why it is left out. Model classes are
+   accounted for by group (for example "audio data model"), not one by one.
+2. Answer each FILL comment from the files it names as `sources`, and open more files when you need them: `sources`
+   is where to start, not a limit. Write the answer in place of the comment, as short bullets. Name the source as
+   `file:line` when a reader would want to check.
+3. Keep the generated facts. When you merge, split or rename capabilities (rule 4), move each fact to the section it
+   now belongs to; drop a fact only when it repeats another. If a generated fact is wrong, fix it and add one line to
+   an "Inventory corrections" list at the end of the file (what the scan said, what is true, `file:line`).
 4. Turn the candidate capabilities into the final map: merge, split or rename them. IDs are kebab-case noun phrases
-   that name behavior (`order-entry`, not `main-window`). Remove the `(candidate)` marks.
-5. Be exact where a reader will ask: seed values, which window a shortcut or button opens and whether it is modal,
-   which value is kept after invalid input, what a message says. Copy values, don't paraphrase them.
-6. Describe the behavior as it is. A bug is a gap: describe it under "Gaps", don't fix it and don't hide it.
-7. Anything the code does not settle (timing, rendering, focus, what the OS does) goes under "Unverified at runtime".
+   that name behavior (`order-entry`, not `main-window`). Remove the `(candidate)` marks. A second executable that
+   is a developer tool, and plug-ins or add-ons, get one short capability each that says what they are; mark a tool
+   that should not be migrated as such.
+5. Startup: an app that lives in the tray or starts hidden has no startup window. Say what the user sees first
+   (tray icon, first-run dialog) and correct the generated startup line.
+6. Be exact where a reader will ask: seed values, which window a shortcut or button opens and whether it is modal,
+   which value is kept after invalid input, what a message says. Copy values, don't paraphrase them; take message
+   text from the neutral (default-language) resource file.
+7. Describe the behavior as it is. A bug is a gap: describe it under "Gaps", don't fix it and don't hide it.
+8. Anything the code does not settle (timing, rendering, focus, what the OS does) goes under "Unverified at runtime".
    Never guess.
-8. Seed data may hold real names, emails or numbers. Replace personal data with placeholders before you commit.
-9. Use ASCII only in diagrams.
-10. Done means: no `FILL:` is left in `docs/system.md` (`Select-String -Path docs/system.md -Pattern 'FILL:'` or
+9. "Inline data" may hold real names, emails or numbers. Replace personal data with placeholders before you commit.
+   If it holds only static resources (themes, colors), say so in one line instead of listing them.
+10. Stay at overview level: one section per capability, at most about 15 bullets each. Details belong in the specs.
+11. Use ASCII only in diagrams.
+12. Done means: no `FILL:` is left in `docs/system.md` (`Select-String -Path docs/system.md -Pattern 'FILL:'` or
     `grep -n 'FILL:' docs/system.md` finds nothing), and every inventory item is accounted for.
 
 ## Check
@@ -1131,7 +1151,7 @@ $stimuli = [System.Collections.Generic.List[object]]::new()
 function Add-Stimulus([string] $Name, [string] $Question, [string] $Ending, [string] $Expect, [string] $Rubric) {
     $stimuli.Add([pscustomobject]@{ name = $Name; question = $Question; ending = $Ending; expect = $Expect; rubric = $Rubric })
 }
-if ($startup) {
+if ($startup -and $startup.how -eq 'StartupUri') {
     Add-Stimulus 'startup-window' 'Which window does the app open when it starts?' 'STARTUP=<window class name>' "STARTUP=$($startup.view)" "The answer names $($startup.view) as the window that opens at startup."
 }
 $gc = $commands | Where-Object { @($_.gestures).Count -gt 0 } | Select-Object -First 1
@@ -1155,7 +1175,12 @@ if ($dup) {
 $kinds = Get-OrdinalSorted @($persistence | ForEach-Object { $_.kind })
 $pe = if ($kinds.Count -eq 0) { 'PERSISTENCE=none' } else { $kinds[0] }
 $pr = if ($kinds.Count -eq 0) { 'The answer says the app saves nothing: data lives in memory only.' } else { "The answer names these kinds of storage: $($kinds -join ', ')." }
-Add-Stimulus 'persistence' 'Does the app save its data anywhere? If so, where?' 'PERSISTENCE=none, or PERSISTENCE=<kinds, comma-separated: file, database, http, settings, isolated-storage, registry, serialization>' $pe $pr
+Add-Stimulus 'persistence' 'Does the app save its data anywhere? If so, where?' "PERSISTENCE=none, or PERSISTENCE=<kinds, comma-separated: $($PersistencePatterns.Keys -join ', ')>" $pe $pr
+$windows = Get-OrdinalSorted @($views | Where-Object { $_.kind -eq 'Window' -and $_.name -ne $startupView } | ForEach-Object { $_.name })
+if ($windows.Count -gt 0) {
+    $all = Get-OrdinalSorted @($views | Where-Object { $_.kind -eq 'Window' } | ForEach-Object { $_.name })
+    Add-Stimulus 'windows' 'Which windows (Window classes) does the app define?' 'WINDOWS=<class names, comma-separated>' $windows[0] "The answer names these windows and no others: $($all -join ', ')."
+}
 
 $y = [System.Collections.Generic.List[string]]::new()
 $y.Add('name: system-md-from-inventory')

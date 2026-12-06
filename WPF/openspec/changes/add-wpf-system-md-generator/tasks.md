@@ -58,25 +58,32 @@ Scratch output goes to `<scratchpad>/sysmd/<run>`, never into this repo's tree. 
   `MODAL=CreateExpenseReportDialogBox`, `EmailValidationRule`, `DUPLICATE=Alt+C` and `PERSISTENCE=none`; on the MVVM
   fixture, the key gesture stimulus is missing. vally 0.22 has no dry-run (`vally lint` checks skills only), so the
   file is validated by the real run in 3.4.
-- [ ] 3.4 Run the fill step once by hand against the `-Path WPF` output in scratch (an agent following
+- [x] 3.4 Run the fill step once by hand against the `-Path WPF` output in scratch (an agent following
   `docs/system-md-fill.md`), then run the generated eval on it.
   Verify: `Select-String 'FILL:'` finds nothing in the filled file, and the vally run passes; record the result
   (pass count, model, tokens) for the PR. This is a manual check if vally or an agent isn't available headless.
+  Done on a public GitHub repo instead (the user asked for one): `File-New-Project/EarTrumpet` at `00aaa16`, a .NET
+  Framework 4.6.2 WPF tray app. The fill agent answered 13 of 13 holes (0 `FILL:` left), and the generated eval
+  passed 2/2 stimuli, 4/4 graders (claude-sonnet-5.5, about 207k tokens, about $0.18). The `-Path WPF` fill run was
+  stopped by the user before it wrote anything; it is not repeated. The fill agent's feedback led to fixes in
+  the scan: legacy project detection, startup via `x:Class`, `created` edges, registry and app-data persistence,
+  event bindings, lone-CR line numbers. It also led to fixes in the fill rules: moving facts, an "Inventory
+  corrections" list, tray apps, extra executables, add-ons, and detail level.
 
 ## 4. Safety and reproducibility
 
-- [ ] 4.1 Refuse to overwrite: exit 1 and write nothing when any output exists, unless `-Force`.
+- [x] 4.1 Refuse to overwrite: exit 1 and write nothing when any output exists, unless `-Force`.
   Verify: a second run into the same `-OutDir` exits 1 and every output's hash is unchanged; with `-Force` it exits 0.
-- [ ] 4.2 Run the script twice on Windows into two scratch folders, and once in a different working directory.
+- [x] 4.2 Run the script twice on Windows into two scratch folders, and once in a different working directory.
   Verify: `Get-FileHash` of each output pair matches; no output has a BOM or `\r`; the JSON contains no absolute path
   (no `:\` and no leading `/` in any `file` value). The Linux run is a manual check for the user, listed in the PR body.
 
 ## 5. Docs, gates and PR
 
-- [ ] 5.1 Add one line under Commands in `AGENTS.md` that names `scripts/New-WpfSystemMd.ps1`, what it writes, and
+- [x] 5.1 Add one line under Commands in `AGENTS.md` that names `scripts/New-WpfSystemMd.ps1`, what it writes, and
   the fill step.
   Verify: `Select-String -Path AGENTS.md -Pattern New-WpfSystemMd` finds one line.
-- [ ] 5.2 Run the gates: `openspec validate add-wpf-system-md-generator --strict`, `openspec validate --specs --strict`,
+- [x] 5.2 Run the gates: `openspec validate add-wpf-system-md-generator --strict`, `openspec validate --specs --strict`,
   the WPF build and tests, and the web build and tests (Release). Scenario-coverage rows: none, because `skip_specs`
   adds no scenario. Evidence: the `-Path WPF` skeleton, `compare.md` and the 3.4 result, attached to the PR as
   collapsed blocks, not committed.
