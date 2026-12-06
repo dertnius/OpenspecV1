@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPF to Blazor sequence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm engineering handout, a plan the team pins up
+   IDEA: a transit line map, five stations, one loop line for the per-screen cycle
+   PICTURE: wide SVG route with stations, labelled hops, loop back, and three "depots" below
+   COLOUR and TYPE: deep green ground header, white body, coral for the repeating loop; Inter Tight + Inter
+   LAYOUT: title band, diagram full width, then a ruled table of who does what */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1614);--ink:light-dark(#14211e,#e6eeea);--mute:light-dark(#55635f,#9db0aa);
+--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f3f7f2,#16231f);--rule:light-dark(#d5ddd8,#2a3934)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--green);color:#fff;padding-bottom:clamp(20px,3vw,36px)}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 12px;text-wrap:balance}
+h2{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 14px}
+header p{margin:0;max-width:62ch;color:var(--lime);font-size:17px}
+.diagram{background:var(--green);color:#fff;padding-top:0}
+.scroll{overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:900px;height:auto}
+.box{fill:#0a5a4e;stroke:var(--lime);stroke-width:1.5}
+.loopbox{fill:#0a5a4e;stroke:var(--coral);stroke-width:2.5}
+.depot{fill:transparent;stroke:var(--lime);stroke-width:1.2;stroke-dasharray:5 4}
+.t{fill:#fff;font:600 17px "Inter Tight",Inter,sans-serif}
+.n{fill:var(--lime);font:700 13px Inter,sans-serif}
+.s{fill:#e7efe9;font:400 13px Inter,sans-serif}
+.lbl{fill:var(--lime);font:500 12px Inter,sans-serif}
+.cl{fill:var(--coral);font:600 13px Inter,sans-serif}
+.ln{stroke:var(--lime);stroke-width:2;fill:none}
+.lc{stroke:var(--coral);stroke-width:2.5;fill:none}
+.ld{stroke:var(--lime);stroke-width:1.2;fill:none;stroke-dasharray:4 4}
+figcaption{margin-top:14px;color:var(--lime);font-size:14px;max-width:80ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td:first-child{font-weight:600;white-space:nowrap}
+code{font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--card);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px;margin-top:8px}
+.notes div{border-top:3px solid var(--green);padding-top:10px}
+:root[data-theme=dark] .notes div{border-top-color:#2f8a78}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .notes div{border-top-color:#2f8a78}}
+.toc{display:flex;gap:8px 20px;margin-top:18px;white-space:nowrap}
+.toc a{color:#fff;font-weight:500;font-size:15px;text-underline-offset:4px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 20px}
+.tree{background:var(--card);border-radius:10px;padding:18px 20px;font:13.5px/1.6 ui-monospace,Consolas,monospace;margin:0 0 36px}
+.tree b{color:var(--coral);font-weight:700}
+.group{margin:0 0 36px}
+.group>h3{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+.group>p{margin:0 0 16px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px}
+.card{background:var(--card);border-radius:10px;padding:18px 20px;border-top:4px solid var(--green)}
+.card.chg{border-top-color:var(--coral)}
+.card h4{margin:0 0 2px;font-size:15px}.card h4 code{background:none;padding:0;font-size:14.5px;font-weight:700}
+.meta{color:var(--mute);font-size:13px;margin:0 0 10px}
+.card ul{margin:0 0 12px;padding-left:18px;font-size:15px}.card li{margin:3px 0}
+.card pre{margin:0;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+.warn{border-left:3px solid var(--coral);padding:4px 0 4px 12px;font-size:14px;color:var(--mute);margin:0 0 12px}
+.notes h3{margin:0 0 6px;font:600 16px "Inter Tight",Inter,sans-serif}
+.notes p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>WPF to Blazor with OpenSpec: the sequence</h1>
+<p>Three one-time stations, then a loop that runs once per screen. Specs are the contract; nothing ships without a spec scenario checked by hand.</p>
+<nav class="toc scroll"><a href="#who">Who does what</a><a href="#artifacts">Artifacts</a><a href="#notes">Keep in mind</a></nav>
+</div></header>
+
+<section class="band diagram"><div class="wrap">
+<figure style="margin:0">
+<div class="scroll">
+<svg viewBox="0 0 1200 500" role="img" aria-label="Setup, Explore and Baseline specs run once; Propose and Apply then Verify and Archive repeat per screen; work moves from the Windows dev machine through GitLab MRs and CI to the IIS server, where clients need only a browser.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e6f5c8"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6f59"/></marker>
+</defs>
+
+<text class="lbl" x="20" y="40">ONCE</text>
+<line class="ld" x1="20" y1="50" x2="650" y2="50"/>
+<text class="cl" x="700" y="40">REPEAT PER SCREEN</text>
+<line class="lc" x1="700" y1="50" x2="1180" y2="50" stroke-dasharray="6 4"/>
+
+<!-- stations -->
+<rect class="box" x="20" y="80" width="190" height="160" rx="10"/>
+<text class="n" x="36" y="106">1</text><text class="t" x="36" y="130">Setup</text>
+<text class="s" x="36" y="160">openspec init</text>
+<text class="s" x="36" y="182">config.yaml · AGENTS.md</text>
+<text class="s" x="36" y="204">.gitlab-ci.yml</text>
+
+<rect class="box" x="240" y="80" width="190" height="160" rx="10"/>
+<text class="n" x="256" y="106">2</text><text class="t" x="256" y="130">Explore</text>
+<text class="s" x="256" y="160">/research + explore</text>
+<text class="s" x="256" y="182">migration-map.md</text>
+<text class="s" x="256" y="204">skills + agents</text>
+
+<rect class="box" x="460" y="80" width="190" height="160" rx="10"/>
+<text class="n" x="476" y="106">3</text><text class="t" x="476" y="130">Baseline specs</text>
+<text class="s" x="476" y="160">/fleet + spec-writer</text>
+<text class="s" x="476" y="182">spec-reviewer</text>
+<text class="s" x="476" y="204">you: check in app</text>
+
+<rect class="loopbox" x="700" y="80" width="210" height="160" rx="10"/>
+<text class="n" x="716" y="106">4</text><text class="t" x="716" y="130">Propose → Apply</text>
+<text class="s" x="716" y="160">/openspec-propose</text>
+<text class="s" x="716" y="182">blazor-migrator agent</text>
+<text class="s" x="716" y="204">Razor + MudBlazor</text>
+
+<rect class="loopbox" x="970" y="80" width="210" height="160" rx="10"/>
+<text class="n" x="986" y="106">5</text><text class="t" x="986" y="130">Verify → Archive</text>
+<text class="s" x="986" y="160">/openspec-verify</text>
+<text class="s" x="986" y="182">manual scenario check</text>
+<text class="s" x="986" y="204">openspec archive</text>
+
+<!-- hops -->
+<line class="ln" x1="210" y1="160" x2="238" y2="160" marker-end="url(#a)"/>
+<line class="ln" x1="430" y1="160" x2="458" y2="160" marker-end="url(#a)"/>
+<line class="ln" x1="650" y1="160" x2="698" y2="160" marker-end="url(#a)"/>
+<text class="lbl" x="654" y="150">contract</text>
+<line class="lc" x1="910" y1="160" x2="968" y2="160" marker-end="url(#ac)"/>
+<text class="cl" x="914" y="150">code</text>
+<path class="lc" d="M1075 240 V272 H805 V242" marker-end="url(#ac)"/>
+<text class="cl" x="870" y="292">next screen from migration-map</text>
+
+<!-- depots -->
+<rect class="depot" x="20" y="340" width="410" height="130" rx="10"/>
+<text class="t" x="36" y="368">Windows dev machine</text>
+<text class="s" x="36" y="394">Copilot CLI, OpenSpec, .NET 10 SDK</text>
+<text class="s" x="36" y="416">WPF runs here, nowhere else</text>
+<text class="s" x="36" y="438">portable tools if no admin rights</text>
+
+<rect class="depot" x="460" y="340" width="360" height="130" rx="10"/>
+<text class="t" x="476" y="368">GitLab</text>
+<text class="s" x="476" y="394">MR per change (gitlab-mr-generator)</text>
+<text class="s" x="476" y="416">CI: openspec validate on Linux</text>
+<text class="s" x="476" y="438">CI: dotnet build on Windows runner</text>
+
+<rect class="depot" x="850" y="340" width="330" height="130" rx="10"/>
+<text class="t" x="866" y="368">IIS server</text>
+<text class="s" x="866" y="394">Blazor web app + Web API</text>
+<text class="s" x="866" y="416">Hosting Bundle, WebSockets</text>
+<text class="s" x="866" y="438">clients: browser only</text>
+
+<path class="ld" d="M555 240 V338" marker-end="url(#a)"/>
+<text class="lbl" x="562" y="300">MR: specs</text>
+<path class="ld" d="M1130 240 V310 H700 V338" marker-end="url(#a)"/>
+<text class="lbl" x="1020" y="326">MR: code + specs</text>
+<line class="ld" x1="820" y1="405" x2="848" y2="405" marker-end="url(#a)"/>
+<text class="lbl" x="822" y="395">deploy</text>
+</svg>
+</div>
+<figcaption>Stations 1 to 3 run once. Stations 4 and 5 loop per screen; each loop ends in a GitLab MR, and merged changes deploy to IIS.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="who"><div class="wrap">
+<h2>Who does what</h2>
+<table class="stack">
+<thead><tr><th>Station</th><th>Copilot CLI</th><th>You</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1 Setup</td><td><code>openspec init --tools github-copilot --scope project</code></td><td>Write the context and rules: WPF, .NET 10, Windows-only, no tests, MudBlazor target</td><td><code>openspec/config.yaml</code>, <code>AGENTS.md</code>, <code>.gitlab-ci.yml</code></td></tr>
+<tr><td>2 Explore</td><td><code>/research</code>, explore agent, <code>wpf-inventory</code> skill</td><td>Correct the capability list and risks</td><td><code>docs/migration-map.md</code>, skills and agents committed</td></tr>
+<tr><td>3 Baseline</td><td><code>/fleet</code> with <code>spec-writer</code> in batches of 3 to 5, then <code>spec-reviewer</code></td><td>Click through every scenario in the running WPF app, then open an MR</td><td><code>openspec/specs/&lt;capability&gt;/spec.md</code></td></tr>
+<tr><td>4 Propose, Apply</td><td><code>/openspec-propose migrate-&lt;cap&gt;-to-blazor-web</code>, then <code>/openspec-apply-change</code> with <code>blazor-migrator</code></td><td>Review proposal, design and tasks before any code</td><td>Change folder, Razor components, build green</td></tr>
+<tr><td>5 Verify, Archive</td><td><code>/openspec-verify</code>, <code>openspec archive &lt;name&gt; --yes</code></td><td>Walk the manual checklist, open the MR, tick the row in the map</td><td>Specs updated, MR merged, deployed to IIS</td></tr>
+</tbody>
+</table>
+</div></section>
+
+<section class="band" id="artifacts" style="padding-top:0"><div class="wrap">
+<h2>Artifacts and what each one holds</h2>
+<p class="lead">Every file the sequence needs, where it lives, and the station (1 to 5) that creates it. Exact headings in the change files come from the schema templates of your OpenSpec version; these are the spec-driven defaults.</p>
+<pre class="tree scroll">repo/
+├─ AGENTS.md                              <b>1</b>
+├─ .gitlab-ci.yml                         <b>1</b>
+├─ docs/migration-map.md                  <b>2</b>  deleted at the end
+├─ .agents/skills/
+│  ├─ wpf-inventory/SKILL.md              <b>2</b>
+│  ├─ baseline-spec/SKILL.md              <b>2</b>
+│  └─ wpf-to-blazor/SKILL.md              <b>2</b>
+├─ .github/agents/
+│  ├─ spec-writer.agent.md                <b>2</b>
+│  ├─ spec-reviewer.agent.md              <b>2</b>
+│  └─ blazor-migrator.agent.md            <b>2</b>
+└─ openspec/
+   ├─ config.yaml                         <b>1</b>
+   ├─ specs/&lt;capability&gt;/spec.md          <b>3</b>  updated at <b>5</b>
+   └─ changes/
+      ├─ migrate-&lt;cap&gt;-to-blazor-web/     <b>4</b>
+      │  ├─ .openspec.yaml
+      │  ├─ proposal.md
+      │  ├─ specs/&lt;cap&gt;/spec.md          delta
+      │  ├─ design.md
+      │  └─ tasks.md
+      └─ archive/YYYY-MM-DD-&lt;name&gt;/       <b>5</b></pre>
+
+<div class="group">
+<h3>Project files: written once, read by every step</h3>
+<p>They tell Copilot how to work. Change them when you correct the same thing twice.</p>
+<div class="cards">
+<div class="card"><h4><code>openspec/config.yaml</code></h4><p class="meta">Station 1 · you</p>
+<ul><li><b>context</b>: the stack (WPF, .NET 10, MVVM), the target (Blazor + MudBlazor on IIS), Windows-only build, no tests, Windows dependencies go to the server</li>
+<li><b>rules</b>, one list per artifact: proposal, specs, design, tasks</li>
+<li><b>operations.apply.guidance</b>: build after each task, tick checkboxes</li></ul>
+<pre>schema: spec-driven
+context: |
+  Source: WPF, net10.0-windows, MVVM.
+  Target: Blazor web on IIS, MudBlazor only.
+  No automated tests: verify by hand.
+rules:
+  specs:
+    - Behavior only, no layout or class names
+  tasks:
+    - Last group: manual verification</pre></div>
+
+<div class="card"><h4><code>AGENTS.md</code></h4><p class="meta">Station 1 · you</p>
+<ul><li>Build command: <code>dotnet build -warnaserror</code></li>
+<li>Windows-only; never plan Linux build or run steps</li>
+<li>Don't launch the app; the user verifies</li>
+<li>Folder layout: Views, ViewModels, Services, the new web projects</li></ul></div>
+
+<div class="card"><h4><code>docs/migration-map.md</code></h4><p class="meta">Station 2 · <code>/research</code> + explore, corrected by you</p>
+<ul><li>One row per capability: name, files, risks and Windows dependencies</li>
+<li>Status columns: spec written, migrated</li>
+<li>Read by each change's design.md; delete when everything is migrated</li></ul>
+<pre>| Capability     | Files            | Risks       | Spec | Done |
+| customer-search| Views/CustSearch*| none        | [x]  | [ ]  |
+| order-printing | Views/OrderPrint*| COM printer | [ ]  | [ ]  |</pre></div>
+
+<div class="card"><h4><code>.agents/skills/&lt;name&gt;/SKILL.md</code></h4><p class="meta">Station 2 · you, Copilot can draft</p>
+<ul><li>Front matter: <code>name</code>, <code>description</code> (when to use it)</li>
+<li>Rules, then numbered steps</li>
+<li><b>wpf-inventory</b>: what to list per screen; <b>baseline-spec</b>: how to write a spec from code; <b>wpf-to-blazor</b>: control mapping (DataGrid → MudDataGrid, MessageBox → IDialogService, Dispatcher → InvokeAsync)</li></ul></div>
+
+<div class="card"><h4><code>.github/agents/&lt;name&gt;.agent.md</code></h4><p class="meta">Station 2 · you</p>
+<ul><li>Front matter: <code>name</code>, <code>description</code>, <code>tools</code></li>
+<li>Instructions, plus the key facts repeated, because custom subagents don't read AGENTS.md by default</li>
+<li><b>spec-writer</b> writes specs only; <b>spec-reviewer</b> is read-only; <b>blazor-migrator</b> edits and builds</li></ul></div>
+</div></div>
+
+<div class="group">
+<h3>The spec: the lasting description of the app</h3>
+<p>One per capability. Behavior only, so it stays true for WPF and for Blazor.</p>
+<div class="cards">
+<div class="card"><h4><code>openspec/specs/&lt;capability&gt;/spec.md</code></h4><p class="meta">Station 3 · spec-writer, checked by spec-reviewer and you · updated by every archive</p>
+<ul><li><code># &lt;capability&gt; Specification</code></li>
+<li><code>## Purpose</code>: one or two sentences</li>
+<li><code>## Requirements</code>, each <code>### Requirement:</code> with SHALL or MUST</li>
+<li>Every requirement has at least one <code>#### Scenario:</code> with WHEN / THEN; these are your manual test steps</li>
+<li>Not in it: XAML, layout, colors, class names, SQL</li></ul>
+<pre>### Requirement: Minimum input
+The system SHALL require at least 2
+characters before searching.
+
+#### Scenario: Too short
+- **WHEN** the user enters 1 character
+- **THEN** the search button is disabled</pre></div>
+</div></div>
+
+<div class="group">
+<h3>The change folder: one per migrated screen</h3>
+<p>Created by <code>/openspec-propose</code> at station 4, moved to <code>changes/archive/</code> at station 5. Review all four files before apply.</p>
+<div class="cards">
+<div class="card chg"><h4><code>proposal.md</code></h4><p class="meta">Why and what</p>
+<ul><li><code>## Why</code>: the reason, e.g. move customer search to the web app</li>
+<li><code>## What Changes</code>: the visible differences, ideally none</li>
+<li><code>## Capabilities</code>: new and modified capabilities</li>
+<li><code>## Impact</code>: projects touched, new packages, Windows dependencies that move to the server</li></ul></div>
+
+<div class="card chg"><h4><code>specs/&lt;cap&gt;/spec.md</code> (delta)</h4><p class="meta">Only what changes in behavior</p>
+<ul><li><code>## ADDED Requirements</code>, <code>## MODIFIED Requirements</code>, <code>## REMOVED Requirements</code>, <code>## RENAMED Requirements</code></li>
+<li>MODIFIED repeats the whole requirement with its scenarios and the exact same header</li>
+<li>Typical web change: "saves to C:\" becomes "offers a download"</li></ul>
+<p class="warn">If behavior doesn't change at all, there's no delta. Mark the change with <code>skip_specs</code> or archive with <code>--skip-specs</code>, and check <code>openspec validate</code> on your version.</p></div>
+
+<div class="card chg"><h4><code>design.md</code></h4><p class="meta">How, for this screen</p>
+<ul><li><code>## Context</code>: the WPF View, ViewModel, services, and the migration-map row</li>
+<li><code>## Goals / Non-Goals</code></li>
+<li><code>## Decisions</code>: component structure, MudBlazor components, ViewModel reused or replaced, API endpoints</li>
+<li><code>## Risks / Trade-offs</code>: Windows dependencies, threading, auth</li>
+<li><code>## Migration Plan</code>: WPF screen stays until users switch</li></ul></div>
+
+<div class="card chg"><h4><code>tasks.md</code></h4><p class="meta">The checklist apply works through</p>
+<ul><li>Numbered groups, checkbox tasks that Copilot ticks</li>
+<li>Each task ends with a green build</li>
+<li>Last group: one checkbox per spec scenario, ticked by you</li></ul>
+<pre>## 1. Component
+- [ ] 1.1 Create CustomerSearch.razor
+- [ ] 1.2 Bind to the search service
+## 2. Manual verification
+- [ ] 2.1 Partial name match
+- [ ] 2.2 No results message</pre></div>
+
+<div class="card chg"><h4><code>.openspec.yaml</code></h4><p class="meta">Metadata, written by OpenSpec</p>
+<ul><li>Schema name and creation date</li>
+<li>Optional <code>skip_specs: true</code> for changes with no behavior change</li>
+<li>Normally leave it alone</li></ul></div>
+</div></div>
+</div></section>
+
+<section class="band" id="notes" style="padding-top:0"><div class="wrap">
+<h2>Keep in mind</h2>
+<div class="notes">
+<div><h3>Specs say what, not how</h3><p>Behavior the user sees. No XAML, layout or class names, so the same spec holds for WPF and Blazor.</p></div>
+<div><h3>Windows dependencies move to the server</h3><p>Files, printers, COM and registry access get a row in the map and a section in each design.md.</p></div>
+<div><h3>No tests, so review is the gate</h3><p>Read the artifacts before apply and check every scenario by hand before archive. Add API tests once the Web API exists.</p></div>
+</div>
+</div></section>
+</body>
+</html>

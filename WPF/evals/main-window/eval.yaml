@@ -1,0 +1,76 @@
+name: main-window-from-system-md
+description: >
+  Checks whether system.md alone lets an agent answer correctly how the ExpenseIt
+  main window behaves. Expected answers were verified against the source code
+  (MainWindow.xaml/.cs, App.xaml, Validation/*.cs, Styles.xaml).
+version: "1.0"
+type: capability
+
+agent_environment:
+  files:
+    - src: ../../system.md
+      dest: system.md
+
+defaults:
+  runs: 1
+  timeout: 3m
+
+stimuli:
+  - name: invalid-employee-number
+    prompt: |
+      Answer ONLY from the file system.md in your workspace. Do not create or modify files.
+      The ExpenseIt app has just started. In the main window the user replaces the
+      Employee Number field with `123`. (a) What does the user see on that field,
+      including what its tooltip shows? (b) What value does the expense report's
+      EmployeeNumber hold afterwards?
+      End your reply with one line in the form: STORED=<value>
+    rubric:
+      - The field is marked invalid with a (red) error border.
+      - The tooltip still shows the normal hint, not the validation message; the message is only exposed as automation help text.
+      - The report keeps its last valid value, 57304; 123 is not stored.
+    graders:
+      - type: output-contains
+        name: stored-value-is-seed
+        config:
+          substring: "STORED=57304"
+      - type: prompt
+        name: judge-invalid-employee-number
+        config:
+          scoring: binary
+
+  - name: filter-employees-by-csg
+    prompt: |
+      Answer ONLY from the file system.md in your workspace. Do not create or modify files.
+      In the ExpenseIt main window the user selects the "CSG" employee type radio button.
+      Which employee name(s) does the employee list show? If system.md does not say,
+      answer exactly "INSUFFICIENT" and explain what is missing.
+    rubric:
+      - The answer names exactly one employee, Amy E. Alberts, as the only CSG employee.
+      - The answer does not invent other employee names.
+    graders:
+      - type: output-contains
+        name: names-amy
+        config:
+          substring: "Amy E. Alberts"
+      - type: prompt
+        name: judge-csg-filter
+        config:
+          scoring: binary
+
+  - name: create-report-shortcut
+    prompt: |
+      Answer ONLY from the file system.md in your workspace. Do not create or modify files.
+      In the ExpenseIt main window, what happens when the user presses Ctrl+Shift+C,
+      and can the user still type into the main window while the result is open?
+    rubric:
+      - Ctrl+Shift+C runs the Create Expense Report command and opens the Create Expense Report dialog.
+      - The dialog is modal and owned by the main window, so the main window cannot be used until it closes.
+    graders:
+      - type: output-contains
+        name: mentions-dialog
+        config:
+          substring: "Create Expense Report"
+      - type: prompt
+        name: judge-shortcut
+        config:
+          scoring: binary

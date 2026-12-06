@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSpec on AdventureWorks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm change-control runbook for a DBA and a reviewer, no decoration.
+   IDEA: the migration ticket: every step has an artifact and a "done when".
+   PICTURE: a 15-step flow in three rows with yellow gates where verify scripts stand in for tests.
+   COLOUR and TYPE: white, ink #101418, warm yellow #ffd84a only on gates and the rule; Manrope.
+   LAYOUT: rule and flow first, then steps, then the files to copy. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e8ebee);--mute:light-dark(#55606b,#9aa5b0);--line:light-dark(#d9dee3,#2c343c);--card:light-dark(#f5f7f9,#171d23);--y:#ffd84a;--code:light-dark(#f3f5f7,#0b0f13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:700}
+h2{font-size:28px;line-height:1.15;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{max-width:70ch}
+.lede{font-size:17px;color:var(--mute);max-width:70ch;margin:0}
+.rule{background:var(--y);color:#101418;padding:18px 22px;margin:22px 0 0;font-size:20px;font-weight:700;line-height:1.3;max-width:900px}
+.rule span{display:block;font-size:15px;font-weight:400;margin-top:4px}
+figure{margin:28px 0 0}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px;max-width:80ch}
+svg.flow{width:100%;height:auto;display:block;color:var(--ink)}
+.flow .bx{fill:var(--card);stroke:var(--line)}
+.flow .once{fill:var(--bg);stroke:currentColor;stroke-dasharray:4 3}
+.flow .gate{fill:var(--y);stroke:#101418}
+.flow .gt{fill:#101418}
+.flow .t{font:700 13px Manrope,sans-serif;fill:currentColor}
+.flow .s{font:400 11.5px Manrope,sans-serif;fill:var(--mute)}
+.flow .gs{font:400 11.5px Manrope,sans-serif;fill:#101418}
+.flow .ph{font:600 13px Manrope,sans-serif;fill:var(--mute)}
+.flow .ln{stroke:currentColor;fill:none;stroke-width:1.4}
+.flow .lp{stroke:currentColor;fill:none;stroke-width:1.4;stroke-dasharray:5 4}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);white-space:nowrap}
+nav.scroll a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--card)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.part{font-size:15px;font-weight:700;color:var(--mute);margin:34px 0 10px}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+ol.steps>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding-top:16px}
+.n{font-size:28px;font-weight:700;line-height:1}
+.g .n{background:var(--y);color:#101418;width:44px;height:44px;display:grid;place-items:center;font-size:20px}
+.done{font-size:15px;color:var(--mute);margin:6px 0 0}.done b{color:var(--ink)}
+pre{background:var(--code);border:1px solid var(--line);padding:14px 16px;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:10px 0 0;position:relative;tab-size:4}
+.cp{position:absolute;top:6px;right:6px;font:600 13px Manrope,sans-serif;min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.cp:focus-visible,nav a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+code{overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
+.file{font-weight:700;font-size:15px;margin:18px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--card)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}ol.steps>li{grid-template-columns:40px minmax(0,1fr)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Template 1: adding OpenSpec to a live database, then making pure SQL changes without tests</h1>
+  <p class="lede">Reference: AdventureWorks2022. The database already exists, nobody wrote specs, and there is no test suite. First you put the schema in a repo and add OpenSpec on top. Then every change runs propose → apply → archive, with SQL verify scripts, a before/after snapshot and a rollback round trip doing the job tests would do.</p>
+  <div class="rule">No migration runs until its verify script has failed on a copy of the database.<span>That failing run is your "red" test. The same script passing after the migration is your "green".</span></div>
+
+  <figure>
+    <svg class="flow" viewBox="0 0 1120 560" role="img" aria-label="Fifteen steps in three rows. Row one, once per database: script out schema, scratch copy, openspec init and config, baseline specs. Row two, per change, reads only: snapshot, impact scan, propose, design SQL, tasks. Row three, prove on the scratch copy then ship: verify fails, migration and rollback, apply on copy, rollback round trip, deploy, archive. Steps 10, 12 and 13 are gates. A failing gate loops back to design.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <text class="ph" x="20" y="26">Once per database — add OpenSpec to what already exists</text>
+      <text class="ph" x="20" y="206">Every change — understand and specify; only reads against the database</text>
+      <text class="ph" x="20" y="386">Every change — prove on AdventureWorks_Scratch, then ship</text>
+      <g id="rows"></g>
+      <path class="ln" d="M652 116 V150 H100 V214" marker-end="url(#ar)"/>
+      <path class="ln" d="M836 296 V330 H100 V394" marker-end="url(#ar)"/>
+      <path class="lp" d="M468 476 V522 H744 V310 H652 V298" marker-end="url(#ar)"/>
+      <text class="s" x="560" y="544" text-anchor="middle">verify fails or snapshot diff is wrong → fix design (/openspec-update-change)</text>
+    </svg>
+    <figcaption>Dashed boxes run once. Yellow boxes are gates: a <code>sqlcmd -b</code> run whose exit code decides whether you go on. Sample change: <code>add-salesorder-channel</code> on <code>Sales.SalesOrderHeader</code>.</figcaption>
+  </figure>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#steps">Step by step</a><a href="#config">config.yaml</a><a href="#change">Change files</a><a href="#sql">SQL scripts</a><a href="#cover">What replaces tests</a><a href="#later">Next</a>
+</nav>
+
+<section class="band" id="steps"><div class="wrap">
+  <h2>Step by step</h2>
+  <p class="note">Commands work in bash (devcontainer) and PowerShell. Set <code>SQL</code> to your server and add your auth flags (<code>-U</code>/<code>-P</code> or <code>-E</code>) to each <code>sqlcmd</code> and <code>sqlpackage</code>.</p>
+  <div id="stepParts"></div>
+</div></section>
+
+<section class="band alt" id="config"><div class="wrap">
+  <h2>openspec/config.yaml for a repo that only changes the database</h2>
+  <p>This tells every generated artifact that verify scripts are the tests, so tasks.md comes out in the right order without you asking each time.</p>
+<pre><code>schema: spec-driven
+
+context: |
+  SQL Server 2022, database AdventureWorks2022. This repo changes the database only;
+  no application code lives here.
+  db/schema/ is a script-out of the live schema (sqlpackage). Never edit it by hand;
+  regenerate it after each deploy.
+  Migrations: DbUp scripts in db/migrations, numbered from 0001, never edited after merge.
+  Every migration is re-runnable (COL_LENGTH / OBJECT_ID / sys.indexes guards).
+  Migration NNNN has db/verify/NNNN_*.verify.sql (THROW on failure)
+  and db/rollback/NNNN_*.rollback.sql (not picked up by DbUp).
+  Tables have triggers (e.g. Sales.uSalesOrderHeader); say how each change interacts with them.
+  There is no automated test suite. Verify scripts run with sqlcmd -b are the tests.
+  Scratch database: AdventureWorks_Scratch, restored from the latest backup.
+
+rules:
+  proposal:
+    - State whether the change is backward compatible for current readers and writers
+    - List every consumer found by the impact scan (procs, views, triggers, jobs, reports)
+  specs:
+    - Every scenario must be checkable by a SQL query (WHEN data or state, THEN query result)
+  design:
+    - Show the exact DDL/DML, the GO batch boundaries, trigger side effects and lock impact
+    - Include the rollback script and say which data it cannot restore
+  tasks:
+    - A verify-script task comes before each migration task; it must fail on Scratch first
+    - End with snapshot diff, rollback round trip and re-apply
+
+operations:
+  apply:
+    guidance:
+      - Run SQL only against AdventureWorks_Scratch, never against a shared or production database
+      - Paste the sqlcmd output of every verify run into the PR description</code></pre>
+  <p class="file">Repo layout after the setup steps</p>
+<pre><code>adventureworks-db/
+  db/schema/            # sqlpackage script-out, one file per object (reference only)
+  db/migrations/        # 0001_..., DbUp runs these
+  db/verify/            # snapshot.sql, impact.sql, NNNN_*.verify.sql
+  db/rollback/          # NNNN_*.rollback.sql
+  snapshots/            # before.txt / after.txt per change
+  openspec/config.yaml
+  openspec/specs/sales-orders/spec.md      # baseline, written in step 4
+  openspec/changes/
+  .agents/skills/openspec*/</code></pre>
+</div></section>
+
+<section class="band" id="change"><div class="wrap">
+  <h2>The change folder: openspec/changes/add-salesorder-channel/</h2>
+  <div class="grid2">
+    <div>
+<p class="file">specs/sales-orders/spec.md — baseline excerpt (step 4)</p>
+<pre><code>## Purpose
+Current behaviour of Sales.SalesOrderHeader and Sales.SalesOrderDetail.
+
+### Requirement: Online orders have no sales person
+OnlineOrderFlag = 1 means the customer ordered online; such orders
+have SalesPersonID NULL.
+
+#### Scenario: Online order
+- **WHEN** a row has OnlineOrderFlag = 1
+- **THEN** SalesPersonID is NULL
+
+### Requirement: Updates bump the revision
+Trigger Sales.uSalesOrderHeader increments RevisionNumber on UPDATE.
+
+#### Scenario: Any update
+- **WHEN** a SalesOrderHeader row is updated
+- **THEN** its RevisionNumber is one higher</code></pre>
+<p class="note">Let the explore skill draft this from <code>db/schema/</code>, then check every sentence against the database before you commit it. Write baseline only for the area you are about to change.</p>
+<p class="file">proposal.md</p>
+<pre><code>## Why
+Reporting groups orders by channel and today derives it from
+OnlineOrderFlag in every query, inconsistently.
+## What Changes
+- New column Sales.SalesOrderHeader.SalesChannel varchar(16) NOT NULL,
+  default 'Online'
+- Backfill: OnlineOrderFlag = 1 → 'Online', else 'Reseller'
+- Index IX_SalesOrderHeader_SalesChannel_OrderDate
+Migration: yes, 0001. Backward compatible for readers that name columns.
+## Impact
+Capability: sales-orders (adds a requirement).
+Consumers: from impact scan (paste the list). Trigger uSalesOrderHeader
+fires on the backfill UPDATE: see design.md.
+Rollback: db/rollback/0001_AddSalesOrderChannel.rollback.sql.</code></pre>
+    </div>
+    <div>
+<p class="file">specs/sales-orders/spec.md (delta)</p>
+<pre><code>## ADDED Requirements
+
+### Requirement: Every order records its sales channel
+The database SHALL store a non-NULL SalesChannel on every row of
+Sales.SalesOrderHeader. Rows inserted without one SHALL get 'Online'.
+
+#### Scenario: Existing orders are backfilled
+- **WHEN** migration 0001 runs
+- **THEN** orders with OnlineOrderFlag = 1 have SalesChannel 'Online'
+  and all others have 'Reseller'
+
+#### Scenario: Insert without a channel
+- **WHEN** a row is inserted without SalesChannel
+- **THEN** its SalesChannel is 'Online'
+
+#### Scenario: Nothing else changes
+- **WHEN** migration 0001 runs
+- **THEN** row counts and fingerprints of SalesOrderHeader (existing
+  columns, including RevisionNumber and ModifiedDate) and
+  SalesOrderDetail are identical to before</code></pre>
+<p class="file">design.md</p>
+<pre><code>## Order of operations (0001, four GO batches)
+1. ADD SalesChannel NULL (metadata-only)
+2. Backfill UPDATE ... WHERE SalesChannel IS NULL
+   with trigger Sales.uSalesOrderHeader disabled for this batch only,
+   so RevisionNumber is not bumped on ~31 000 rows
+3. ADD DEFAULT 'Online', then ALTER COLUMN ... NOT NULL
+4. CREATE INDEX on (SalesChannel, OrderDate)
+## Locking
+Measured on Scratch: batch 2 = __ s, batch 4 = __ s.
+## Rollback
+Drops index, default and column. Values are re-derivable from
+OnlineOrderFlag, so nothing is lost.</code></pre>
+<p class="file">tasks.md</p>
+<pre><code>- [ ] 1.1 Snapshot Scratch to snapshots/0001-before.txt
+- [ ] 1.2 Write db/verify/0001_AddSalesOrderChannel.verify.sql
+- [ ] 1.3 Run verify on Scratch: must FAIL (paste output)
+- [ ] 2.1 Write db/migrations/0001_AddSalesOrderChannel.sql (re-runnable)
+- [ ] 2.2 Write db/rollback/0001_AddSalesOrderChannel.rollback.sql
+- [ ] 3.1 Apply on Scratch, time each batch, fill in design.md
+- [ ] 3.2 Run verify: must PASS
+- [ ] 3.3 Snapshot after; diff shows only the SalesChannel line
+- [ ] 4.1 Rollback; snapshot equals before
+- [ ] 4.2 Apply twice; verify PASS both times</code></pre>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="sql"><div class="wrap">
+  <h2>The SQL scripts</h2>
+  <div class="grid2">
+    <div>
+<p class="file">db/verify/snapshot.sql — the "nothing else changed" check</p>
+<pre><code>SET NOCOUNT ON;
+SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'Sales' AND TABLE_NAME IN ('SalesOrderHeader', 'SalesOrderDetail')
+ORDER BY TABLE_NAME, ORDINAL_POSITION;
+
+-- fingerprints over columns that existed before the change
+SELECT 'SalesOrderHeader' AS tbl, COUNT_BIG(*) AS rows_,
+       CHECKSUM_AGG(BINARY_CHECKSUM(SalesOrderID, CustomerID, Status, OrderDate,
+                    OnlineOrderFlag, SubTotal, RevisionNumber, ModifiedDate)) AS fp
+FROM Sales.SalesOrderHeader
+UNION ALL
+SELECT 'SalesOrderDetail', COUNT_BIG(*),
+       CHECKSUM_AGG(BINARY_CHECKSUM(SalesOrderID, SalesOrderDetailID, ProductID,
+                    OrderQty, UnitPrice, ModifiedDate))
+FROM Sales.SalesOrderDetail;</code></pre>
+<p class="note">RevisionNumber and ModifiedDate are in the fingerprint on purpose: without the trigger handling in design.md, the diff in step 12 shows the trigger bumped every row. That is exactly the kind of side effect a missing test suite would never catch.</p>
+<p class="file">db/verify/0001_AddSalesOrderChannel.verify.sql — the "test"</p>
+<pre><code>SET NOCOUNT ON;
+IF COL_LENGTH('Sales.SalesOrderHeader', 'SalesChannel') IS NULL
+    THROW 50001, 'FAIL: SalesChannel does not exist', 1;
+
+IF EXISTS (SELECT 1 FROM sys.columns
+           WHERE object_id = OBJECT_ID('Sales.SalesOrderHeader')
+             AND name = 'SalesChannel' AND is_nullable = 1)
+    THROW 50002, 'FAIL: SalesChannel is nullable', 1;
+
+-- Scenario: existing orders are backfilled
+IF EXISTS (SELECT 1 FROM Sales.SalesOrderHeader
+           WHERE SalesChannel &lt;&gt; CASE OnlineOrderFlag WHEN 1 THEN 'Online' ELSE 'Reseller' END)
+    THROW 50003, 'FAIL: SalesChannel does not match OnlineOrderFlag', 1;
+
+-- Scenario: insert without a channel
+IF NOT EXISTS (SELECT 1 FROM sys.default_constraints
+               WHERE parent_object_id = OBJECT_ID('Sales.SalesOrderHeader')
+                 AND name = 'DF_SalesOrderHeader_SalesChannel'
+                 AND definition = '(''Online'')')
+    THROW 50004, 'FAIL: default ''Online'' missing', 1;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes
+               WHERE object_id = OBJECT_ID('Sales.SalesOrderHeader')
+                 AND name = 'IX_SalesOrderHeader_SalesChannel_OrderDate')
+    THROW 50005, 'FAIL: index missing', 1;
+
+-- the trigger must be back on
+IF EXISTS (SELECT 1 FROM sys.triggers WHERE name = 'uSalesOrderHeader' AND is_disabled = 1)
+    THROW 50006, 'FAIL: trigger uSalesOrderHeader left disabled', 1;
+
+PRINT 'PASS 0001_AddSalesOrderChannel';</code></pre>
+    </div>
+    <div>
+<p class="file">db/migrations/0001_AddSalesOrderChannel.sql — re-runnable</p>
+<pre><code>IF COL_LENGTH('Sales.SalesOrderHeader', 'SalesChannel') IS NULL
+    ALTER TABLE Sales.SalesOrderHeader ADD SalesChannel varchar(16) NULL;
+GO
+SET XACT_ABORT ON;
+BEGIN TRAN;
+    DISABLE TRIGGER Sales.uSalesOrderHeader ON Sales.SalesOrderHeader;
+    UPDATE Sales.SalesOrderHeader
+    SET SalesChannel = CASE OnlineOrderFlag WHEN 1 THEN 'Online' ELSE 'Reseller' END
+    WHERE SalesChannel IS NULL;
+    ENABLE TRIGGER Sales.uSalesOrderHeader ON Sales.SalesOrderHeader;
+COMMIT;
+GO
+IF OBJECT_ID('Sales.DF_SalesOrderHeader_SalesChannel', 'D') IS NULL
+    ALTER TABLE Sales.SalesOrderHeader
+        ADD CONSTRAINT DF_SalesOrderHeader_SalesChannel DEFAULT ('Online') FOR SalesChannel;
+ALTER TABLE Sales.SalesOrderHeader ALTER COLUMN SalesChannel varchar(16) NOT NULL;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes
+               WHERE object_id = OBJECT_ID('Sales.SalesOrderHeader')
+                 AND name = 'IX_SalesOrderHeader_SalesChannel_OrderDate')
+    CREATE INDEX IX_SalesOrderHeader_SalesChannel_OrderDate
+        ON Sales.SalesOrderHeader (SalesChannel, OrderDate);</code></pre>
+<p class="note">Disabling the trigger inside the transaction keeps other sessions from writing while it is off. On a busy table, agree this with whoever owns the trigger; it is a design decision, so it belongs in design.md.</p>
+<p class="file">db/rollback/0001_AddSalesOrderChannel.rollback.sql</p>
+<pre><code>DROP INDEX IF EXISTS IX_SalesOrderHeader_SalesChannel_OrderDate ON Sales.SalesOrderHeader;
+IF OBJECT_ID('Sales.DF_SalesOrderHeader_SalesChannel', 'D') IS NOT NULL
+    ALTER TABLE Sales.SalesOrderHeader DROP CONSTRAINT DF_SalesOrderHeader_SalesChannel;
+IF COL_LENGTH('Sales.SalesOrderHeader', 'SalesChannel') IS NOT NULL
+    ALTER TABLE Sales.SalesOrderHeader DROP COLUMN SalesChannel;</code></pre>
+<p class="file">db/verify/impact.sql — who reads or writes the table</p>
+<pre><code>-- objects that reference the table (views, procs, functions, triggers)
+SELECT OBJECT_SCHEMA_NAME(d.referencing_id) + '.' + OBJECT_NAME(d.referencing_id) AS obj,
+       o.type_desc, d.is_schema_bound_reference
+FROM sys.sql_expression_dependencies d
+JOIN sys.objects o ON o.object_id = d.referencing_id
+WHERE d.referenced_id = OBJECT_ID('Sales.SalesOrderHeader');
+
+-- triggers on the table
+SELECT name, is_disabled FROM sys.triggers
+WHERE parent_id = OBJECT_ID('Sales.SalesOrderHeader');
+
+-- the two patterns a new column breaks
+SELECT OBJECT_SCHEMA_NAME(object_id) + '.' + OBJECT_NAME(object_id) AS obj
+FROM sys.sql_modules
+WHERE definition LIKE '%SalesOrderHeader%'
+  AND (definition LIKE '%SELECT *%' OR definition LIKE '%INSERT%SalesOrderHeader%VALUES%');</code></pre>
+<p class="note">Schema-bound references block <code>ALTER COLUMN</code>; plan for them in design.md. Also search application repos, SSIS packages, reports and agent jobs for <code>SalesOrderHeader</code>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="cover"><div class="wrap">
+  <h2>What a test suite would have caught, and what catches it now</h2>
+  <table class="stack">
+    <thead><tr><th>Risk</th><th>Covered by</th><th>Where it shows up</th></tr></thead>
+    <tbody id="cov"></tbody>
+  </table>
+</div></section>
+
+<section class="band alt" id="later"><div class="wrap">
+  <h2>Next, once a few changes have gone through</h2>
+  <p>The verify scripts pile up in <code>db/verify/</code>. Run all of them after every deploy as a cheap regression suite; a later change that breaks an earlier guarantee then fails loudly. Add baseline specs for <code>Production</code> and <code>Person</code> only when a change first touches them. When the loop feels routine, move the verify scripts into tSQLt test classes, and the Template 1 rule becomes ordinary test-first work.</p>
+  <p class="note">OpenSpec commands follow the main walkthrough in <code>docs/openspec-dotnet-dapper-copilot-cli.md</code> (OpenSpec 2.3.0). The SQL is written against AdventureWorks2022 but has not been run; check object names with <code>db/verify/impact.sql</code> first.</p>
+</div></section>
+
+<script>
+{
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const parts=[
+ {h:'Part A — once per database: add OpenSpec to what already exists',steps:[
+ {t:'Script out schema',s:'database → repo',k:'once',
+  d:'The database is the only source of truth today. Extract it into one file per object and commit it. This gives Copilot and reviewers something to read, and gives you a diff of the schema over time. From now on, changes go in <code>db/migrations/</code> starting at 0001; <code>db/schema/</code> is regenerated, never edited.',
+  c:'git init adventureworks-db && cd adventureworks-db\nsqlpackage /Action:Extract /SourceServerName:$SQL /SourceDatabaseName:AdventureWorks2022 /TargetFile:db/schema /p:ExtractTarget=SchemaObjectType /p:ExtractAllTableData=false\ngit add db/schema && git commit -m "Baseline schema of AdventureWorks2022"',
+  done:'db/schema/ is committed, one .sql per table, view, proc.'},
+ {t:'Scratch copy',s:'somewhere safe to break',k:'once',
+  d:'Restore the latest backup as <code>AdventureWorks_Scratch</code>. Every red and green run happens here. Restore it again whenever a change is finished, so each change starts from production state.',
+  c:'RESTORE DATABASE AdventureWorks_Scratch FROM DISK = N\'/var/opt/mssql/backup/AdventureWorks2022.bak\'\nWITH MOVE \'AdventureWorks2022\' TO \'/var/opt/mssql/data/AW_Scratch.mdf\',\n     MOVE \'AdventureWorks2022_log\' TO \'/var/opt/mssql/data/AW_Scratch_log.ldf\', REPLACE;',
+  done:'AdventureWorks_Scratch answers queries; production is untouched.'},
+ {t:'openspec init',s:'skills + config.yaml',k:'once',
+  d:'Add OpenSpec to the repo with project-scoped skills, then replace the generated <code>openspec/config.yaml</code> with the database-only version below. That file is what makes every later artifact put verify scripts first.',
+  c:'openspec init --tools github-copilot --scope project\n# then paste the config.yaml from the section below\nopenspec validate --all --strict',
+  done:'.agents/skills/openspec*/ and openspec/config.yaml are committed.'},
+ {t:'Baseline spec',s:'describe what exists',k:'once',
+  d:'Write down what the database guarantees today for the area you are about to change, so the first change has something to be a delta of. Don\'t spec the whole database up front: add a capability the first time a change touches it.',
+  c:'copilot\n> Use the openspec-explore skill. Read db/schema/Sales/Tables/SalesOrderHeader.sql,\n  SalesOrderDetail.sql and the triggers and procs that write them. Write their current\n  behaviour as a baseline spec in openspec/specs/sales-orders/spec.md: columns callers\n  rely on, constraints, defaults, triggers. Describe only what exists today.\n\nopenspec validate --specs --strict',
+  done:'sales-orders spec validates and a DBA agrees every sentence is true.'}]},
+ {h:'Part B — every change: understand and specify (only reads against the database)',steps:[
+ {t:'Snapshot',s:'record today\'s state',
+  d:'Capture the schema and data fingerprint of the tables the change touches, on a freshly restored Scratch. This file is the reference for steps 12 and 13.',
+  c:'sqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/verify/snapshot.sql -o snapshots/0001-before.txt',
+  done:'snapshots/0001-before.txt is committed.'},
+ {t:'Impact scan',s:'who reads / writes it',
+  d:'Without tests, this is where brownfield changes break: a <code>SELECT *</code> view, an <code>INSERT ... VALUES</code> with no column list, a schema-bound view, a trigger. On SalesOrderHeader the scan shows trigger <code>uSalesOrderHeader</code>, which matters for the backfill.',
+  c:'sqlcmd -S $SQL -d AdventureWorks_Scratch -i db/verify/impact.sql',
+  done:'every consumer is listed as OK or must check.'},
+ {t:'Propose',s:'proposal + spec delta',
+  d:'Give the skill the intent and the consumers. config.yaml already tells it scenarios must be SQL-checkable.',
+  c:'> /openspec-propose add-salesorder-channel: add Sales.SalesOrderHeader.SalesChannel\n  NOT NULL default \'Online\', backfill from OnlineOrderFlag (1 = Online, else Reseller),\n  index (SalesChannel, OrderDate). Pure database change, no application code.\n  Impact scan output: <paste>. Mind trigger uSalesOrderHeader on the backfill.',
+  done:'proposal.md and specs/sales-orders/spec.md exist.'},
+ {t:'Design SQL',s:'exact DDL, trigger, rollback',
+  d:'design.md carries the exact scripts, batch order, trigger handling, lock risk and what rollback cannot restore. Reviewers approve the SQL here, before it runs anywhere.',
+  c:'openspec validate add-salesorder-channel --strict\nopenspec show add-salesorder-channel --deltas-only',
+  done:'a DBA has approved design.md in the PR.'},
+ {t:'Tasks',s:'verify before migrate',
+  d:'Check that tasks.md puts the verify script and its failing run before the migration, and ends with the snapshot diff and the rollback round trip.',
+  c:'openspec status --change add-salesorder-channel',
+  done:'tasks.md matches the order on this page.'}]},
+ {h:'Part C — every change: prove on Scratch, then ship',steps:[
+ {t:'Verify fails',s:'the red run',k:'gate',
+  d:'Write the verify script from the scenarios, one THROW per scenario. Run it on Scratch before the migration exists. It must fail. A verify script that passes now checks nothing.',
+  c:'> /openspec-apply-change add-salesorder-channel   (stop after task 1.3)\n\nsqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/verify/0001_AddSalesOrderChannel.verify.sql\n# expected: Msg 50001 ... FAIL: SalesChannel does not exist   (exit code 1)',
+  done:'exit code 1, output pasted in the PR.'},
+ {t:'Migration + rollback',s:'re-runnable scripts',
+  d:'Copilot writes the migration and rollback from design.md. Every statement is guarded so a second run does nothing.',
+  c:'> continue with tasks 2.1 and 2.2',
+  done:'both files exist and match design.md.'},
+ {t:'Apply on copy',s:'the green run + diff',k:'gate',
+  d:'Run the migration on Scratch and time it. Run verify: it must pass. Take an after snapshot and diff it: the only allowed difference is the new SalesChannel line. If RevisionNumber or ModifiedDate moved, the trigger fired: back to design.',
+  c:'sqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/migrations/0001_AddSalesOrderChannel.sql\nsqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/verify/0001_AddSalesOrderChannel.verify.sql\nsqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/verify/snapshot.sql -o snapshots/0001-after.txt\ngit diff --no-index snapshots/0001-before.txt snapshots/0001-after.txt',
+  done:'PASS printed, diff shows one added column line.'},
+ {t:'Rollback round trip',s:'undo, redo, redo',k:'gate',
+  d:'Roll back and confirm the database is exactly as before. Then apply twice to prove the script is re-runnable.',
+  c:'sqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/rollback/0001_AddSalesOrderChannel.rollback.sql\nsqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/verify/snapshot.sql -o snapshots/0001-rolledback.txt\ngit diff --no-index --exit-code snapshots/0001-before.txt snapshots/0001-rolledback.txt\nsqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/migrations/0001_AddSalesOrderChannel.sql\nsqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/migrations/0001_AddSalesOrderChannel.sql\nsqlcmd -S $SQL -d AdventureWorks_Scratch -b -i db/verify/0001_AddSalesOrderChannel.verify.sql',
+  done:'no diff after rollback; PASS after the double apply.'},
+ {t:'Review + deploy',s:'verify gates the release',
+  d:'The PR holds the spec delta, design, scripts and the pasted red/green output. In the pipeline, DbUp runs the migration and the verify script runs right after it as a gate. Then regenerate db/schema/.',
+  c:'openspec validate --all --strict --no-interactive\n# after DbUp in each environment:\nsqlcmd -S $SQL -d AdventureWorks2022 -b -i db/verify/0001_AddSalesOrderChannel.verify.sql\n# refresh the reference schema (same sqlpackage command as step 1)',
+  done:'verify PASS in every environment, db/schema/ updated.'},
+ {t:'Archive',s:'spec becomes current',
+  d:'After the merge, archive. The requirement moves into openspec/specs/sales-orders/spec.md, so the next change starts from the new truth.',
+  c:'openspec archive add-salesorder-channel --yes',
+  done:'change sits in changes/archive/, spec is updated, both committed.'}]}
+];
+const all=parts.flatMap(p=>p.steps);
+
+// flow diagram: three rows
+const W=160,H=76,X=[20,204,388,572,756,940],Y=[40,220,400];
+let n=0,svg='';
+parts.forEach((p,r)=>p.steps.forEach((st,i)=>{n++;const x=X[i],y=Y[r],g=st.k==='gate';
+  svg+=`<rect class="${g?'gate':st.k==='once'?'once':'bx'}" x="${x}" y="${y}" width="${W}" height="${H}" rx="6"/>`+
+   `<text class="${g?'t gt':'t'}" x="${x+12}" y="${y+30}">${n}. ${esc(st.t)}</text>`+
+   `<text class="${g?'gs':'s'}" x="${x+12}" y="${y+52}">${esc(st.s)}</text>`+
+   (i<p.steps.length-1?`<path class="ln" d="M${x+W} ${y+H/2} H${X[i+1]-2}" marker-end="url(#ar)"/>`:'');}));
+document.getElementById('rows').innerHTML=svg;
+
+// step list
+n=0;
+document.getElementById('stepParts').innerHTML=parts.map(p=>`<p class="part">${esc(p.h)}</p><ol class="steps">`+
+ p.steps.map(s=>{n++;const g=s.k==='gate';return `<li class="${g?'g':''}"><div class="n">${n}</div><div><h3>${esc(s.t)}${g?' — gate':''}</h3><p>${s.d}</p><pre><code>${esc(s.c)}</code></pre><p class="done"><b>Done when:</b> ${esc(s.done)}</p></div></li>`}).join('')+'</ol>').join('');
+
+// coverage table
+const cov=[
+ ['Backfill writes wrong values','Verify script scenario checks (THROW 50003)','Step 10 red, step 12 green'],
+ ['A trigger or other side effect changes rows','Snapshot diff including RevisionNumber and ModifiedDate','Step 12'],
+ ['Script fails on the second run','Apply twice on Scratch','Step 13'],
+ ['A consumer breaks (SELECT *, INSERT without columns, schema binding)','Impact scan, consumers listed in proposal.md','Steps 6 and 7'],
+ ['Long locks in production','Timed run on a full copy, batching in design.md','Steps 8 and 12'],
+ ['No way back','Rollback script, round trip to an identical snapshot','Step 13'],
+ ['An environment silently differs','Verify script as post-deploy gate','Step 14'],
+ ['Nobody remembers the rule later','Archive merges the requirement into the living spec','Step 15']];
+document.getElementById('cov').innerHTML=cov.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('');
+
+// copy buttons
+for(const p of document.querySelectorAll('pre')){
+  const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='Copy';
+  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.querySelector('code').textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)});
+  p.appendChild(b);
+}
+}
+</script>
+</body>
+</html>

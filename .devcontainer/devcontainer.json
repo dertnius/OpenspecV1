@@ -1,0 +1,16 @@
+{
+  "name": "openspec",
+  // Use an internal image that already has Node.js 22+ (public downloads are blocked).
+  "image": "<internal-registry>/devcontainers/javascript-node:22",
+  // Run the setup as this user, not root. "node" is the user in the javascript-node image.
+  "remoteUser": "node",
+  "remoteEnv": {
+    // Taken from your local machine when the workspace starts. Never committed.
+    "NPM_TOKEN": "${localEnv:NPM_TOKEN}",
+    // Proxy, if it needs credentials (http://user:pass@host:port). Empty = none.
+    "HTTP_PROXY_URL": "${localEnv:HTTP_PROXY_URL}"
+  },
+  // Runs on every start (also the first). Already-done steps are skipped.
+  // Log: ~/devcontainer-postStartCommand.log
+  "postStartCommand": "bash \"${containerWorkspaceFolder}/.devcontainer/setup-openspec.sh\" postStartCommand"
+}
