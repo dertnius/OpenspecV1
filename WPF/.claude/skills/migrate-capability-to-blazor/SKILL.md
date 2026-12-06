@@ -20,8 +20,13 @@ read it first. Run commands from the repo root unless a step says `WPF/`. In Git
 
 ## Steps
 
-1. Pick the capability and the change name `migrate-<cap>-to-blazor-web`. Find the previous change branch
-   (the newest open `migrate-*` or `add-blazor-web-shell` branch); base the new branch on it, or on `blazor-rewrite`
+1. Pre-flight: `git fetch origin`, then for every merged PR whose base was not `blazor-rewrite`
+   (`gh pr list --state merged --json number,baseRefName,mergeCommit`), run
+   `git cherry origin/blazor-rewrite <mergeCommit>`. Any line that starts with `+` is a change that never reached
+   `blazor-rewrite`: stop and report the PR (a stop condition). `git cherry` compares patches, so a change that was
+   landed later with a cherry-pick passes.
+   Then pick the capability and the change name `migrate-<cap>-to-blazor-web`. Find the previous change branch
+   (the newest open `migrate-*` PR's branch); base the new branch on it, or on `origin/blazor-rewrite`
    if every earlier PR is merged: `git checkout -b <change> <base>`.
 2. Read `openspec show <cap> --type spec`, `WPF/system.md` for the capability's gaps, its WPF view and model files,
    and its tests in `WPF/ExpenseItDemo.Tests`.
@@ -37,10 +42,14 @@ read it first. Run commands from the repo root unless a step says `WPF/`. In Git
 6. Run all gates from the doc, with `EVIDENCE_DIR=re-write/evidence/<change>` on the web test run.
    Check the doc's "Lessons" table before debugging a MudBlazor or Playwright failure.
    Look at two or three screenshots to check they show the scenario's outcome.
-7. Stage explicit paths only (never `git add -A`), and restore
-   `WPF/EditBoxControlLibrary/Properties/Resources.Designer.cs` if the WPF build rewrote it. Commit (message: what changed and why, the change folder, test counts), push with `git push -u origin <change>`,
-   and open the PR with `gh pr create --base <base> --head <change>`. The body links the change folder, the evidence
-   folder, the coverage report, the test counts, the manual rows to walk, and any new dependency approvals.
-8. Update the wiki page "Blazor-migration" (clone `https://github.com/<owner>/<repo>.wiki.git` into the scratchpad):
-   add or update the change's row with status, PR link and test counts. Commit and push the wiki.
-9. Report: the PR link, test counts, manual scenarios, anything skipped, and the next capability.
+7. Stage explicit paths only (never `git add -A`), and restore any tracked `Properties/*.Designer.cs` the build
+   modified. Commit (message: what changed and why, the change folder, test counts), push with
+   `git push -u origin <change>`, and open the PR with `gh pr create --base <base> --head <change>`. The body links
+   the change folder, the evidence folder, the coverage report, the test counts, the manual rows to walk, and any new
+   dependency approvals, and embeds two or three screenshots. It says the run's cost follows as a comment from
+   `scripts/run-migration.sh`; never put a cost figure in the body.
+8. Update the wiki page "Blazor-Migration" (`git clone https://github.com/<owner>/<repo>.wiki.git <scratchpad>/wiki`,
+   then `git -C <scratchpad>/wiki ...`): add or update the change's row in the "Changes" table with status, PR link
+   and test counts. Commit and push the wiki. Leave the "Run cost" table to the wrapper.
+9. Report: the PR link, test counts, manual scenarios, anything skipped, and the next capability. No cost figure: the
+   wrapper reports the exact cost after the run.
