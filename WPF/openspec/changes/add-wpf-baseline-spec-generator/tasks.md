@@ -89,7 +89,7 @@ It has no specs, no tests and no evals.
 
 ## 4. The agent, end to end
 
-- [ ] 4.1 Run the Copilot agent blind on `fx-expenseit`. From the fixture folder, run
+- [x] 4.1 Run the Copilot agent blind on `fx-expenseit`. From the fixture folder, run
   `copilot --agent spec-drafter -p "<draft the baseline specs>"` non-interactively. Allow only file reads, file edits
   and `pwsh`/`openspec` commands, with git and `dotnet` denied; the exact `--allow-tool`/`--deny-tool` flags are
   checked against `copilot --help` first. The fixture holds no specs, tests or evals of this repo, so the run is
@@ -99,13 +99,14 @@ It has no specs, no tests and no evals.
   reports. If the run stops early, resume it with the same command, because the loop works per capability. If it
   can't finish, the task stays open and the PR says why.
 - [ ] 4.2 Compare the blind draft with the hand-written specs in `WPF/openspec/specs/`, using a separate Claude
-  reviewer subagent, a different model family from the drafter, that is given both sets and no conclusion. For each hand-written requirement it gives covered, partly or
+  reviewer subagent that is given both sets and no conclusion. (Copilot chose `claude-sonnet-5.5` for the draft, so the
+  reviewer is a different model, Opus 5.5, but the same family.) For each hand-written requirement it gives covered, partly or
   missing. For each drafted scenario it gives correct, wrong or unverifiable. It also lists the gaps that were kept as
   today's behavior.
   Verify: `<scratchpad>/specgen/compare.md` exists, with the per-capability recall and a list of wrong scenarios. Any
   rule change it suggests for `spec-drafting.md` is applied and re-checked with `-Check` on the same draft, or listed
   in the PR as not applied, with the reason.
-- [ ] 4.3 Run the draft step on a second, public repo: EarTrumpet. Regenerate its filled `system.md` if the
+- [x] 4.3 Run the draft step on a second, public repo: EarTrumpet. Regenerate its filled `system.md` if the
   scratchpad lost it (`New-WpfSystemMd.ps1` and a fill agent). Run the draft and `-Check` only, without the drafting
   agent, to limit cost.
   Verify: the draft exits 0 with one skeleton per capability; `-Check` exits 3 and lists only FILL and trace items,
@@ -113,7 +114,7 @@ It has no specs, no tests and no evals.
 
 ## 5. Docs, gates and PR
 
-- [ ] 5.1 Add one line under Commands in `AGENTS.md` that names `scripts/New-WpfBaselineSpecs.ps1`, its two modes,
+- [x] 5.1 Add one line under Commands in `AGENTS.md` that names `scripts/New-WpfBaselineSpecs.ps1`, its two modes,
   and the agent (`docs/spec-drafting.md`, or `copilot --agent spec-drafter`).
   Verify: `Select-String -Path AGENTS.md -Pattern New-WpfBaselineSpecs` finds one line.
 - [ ] 5.2 Run the gates:
