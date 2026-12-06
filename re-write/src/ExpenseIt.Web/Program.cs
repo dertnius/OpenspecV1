@@ -1,4 +1,5 @@
 using ExpenseIt.Web.Components;
+using ExpenseIt.Web.Components.CreateReport;
 using ExpenseIt.Web.Data;
 using MudBlazor.Services;
 
@@ -9,6 +10,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddMudServices();
 
 builder.Services.AddExpenseItSession();
+builder.Services.AddScoped<CreateExpenseReportCommand>();
 
 var app = builder.Build();
 

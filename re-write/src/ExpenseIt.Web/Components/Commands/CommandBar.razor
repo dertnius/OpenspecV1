@@ -1,0 +1,93 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+@inject CreateExpenseReportCommand CreateExpenseReport
+
+@* The Ctrl+K command bar (application-shell, "Command bar"; decision D3). Renders nothing itself: a document-level key
+   listener opens CommandBarDialog, and the command chosen there runs here. Later changes add commands to Commands. *@
+
+@code {
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _listener;
+    private DotNetObjectReference<CommandBar>? _self;
+    private bool _open;
+
+    /// <summary>The commands by name, in the order the command bar lists them.</summary>
+    private IReadOnlyList<(string Name, Func<Task> Run)> Commands =>
+    [
+        (CreateExpenseReportCommand.Name, CreateExpenseReport.ExecuteAsync),
+    ];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _self = DotNetObjectReference.Create(this);
+        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Commands/CommandBar.razor.js");
+        _listener = await _module.InvokeAsync<IJSObjectReference>("listen", _self);
+    }
+
+    /// <summary>Called by the key listener on Ctrl+K. A second Ctrl+K while the bar is open is ignored.</summary>
+    [JSInvokable]
+    public async Task OpenAsync()
+    {
+        if (_open)
+        {
+            return;
+        }
+
+        _open = true;
+        try
+        {
+            var parameters = new DialogParameters<CommandBarDialog>
+            {
+                { x => x.Commands, Commands.Select(c => c.Name).ToList() },
+            };
+            var options = new DialogOptions
+            {
+                NoHeader = true,
+                Position = DialogPosition.TopCenter,
+                MaxWidth = MaxWidth.Small,
+                FullWidth = true,
+                CloseOnEscapeKey = true,
+                DefaultFocus = DefaultFocus.None, // CommandBarDialog focuses its search field itself
+            };
+            var dialog = await DialogService.ShowAsync<CommandBarDialog>("Commands", parameters, options);
+            var result = await dialog.Result;
+            if (result is { Canceled: false, Data: string name } && Commands.FirstOrDefault(c => c.Name == name).Run is { } run)
+            {
+                await run();
+            }
+        }
+        finally
+        {
+            _open = false;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_listener != null)
+            {
+                await _listener.InvokeVoidAsync("dispose");
+                await _listener.DisposeAsync();
+            }
+
+            if (_module != null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the page with it.
+        }
+
+        _self?.Dispose();
+    }
+}
