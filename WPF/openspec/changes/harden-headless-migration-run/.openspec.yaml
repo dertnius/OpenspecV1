@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+# Process tooling, docs and OpenSpec config only; no requirement of either app changes.
+skip_specs: true

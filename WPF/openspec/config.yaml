@@ -2,33 +2,33 @@ schema: spec-driven
 githubCopilot:
   cloudAgent: false
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+# Project context: constraints an agent cannot infer by reading the code.
+context: |
+  ExpenseIt: a WPF app (WPF/ExpenseItDemo, .NET 10, Windows only) being rewritten as a Blazor Server app that uses
+  MudBlazor only (re-write/). The specs in openspec/specs are the contract for both apps while both run.
+  Known gaps listed in WPF/system.md are kept in both apps; fixing one is its own change, for both apps.
+  Decisions D1-D5 in docs/blazor-migration-loop.md are final; do not reopen them.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+# Per-artifact rules.
+rules:
+  proposal:
+    - Name the capability and, for each web difference, the decision (D1-D5) it follows
+    - State what is out of scope
+  specs:
+    - Never rename or drop an existing "#### Scenario:" heading; tests in both apps are matched by heading
+    - A MODIFIED requirement copies the whole requirement block from the main spec, every scenario included, then edits it
+    - Host-specific behavior says "On the desktop, ..." or "In the web app, ..."
+    - No REMOVED requirement without a decision recorded by the user
+    - If no requirement changes, set skip_specs in .openspec.yaml instead of inventing a delta
+  design:
+    - Name which known gaps are carried over and how they are rebuilt
+  tasks:
+    - Every task ends with a "Verify:" step that can run headless
+    - End with the gates, the scenario-coverage rows and the evidence
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+# Per-operation guidance.
+operations:
+  apply:
+    guidance:
+      - Build and test the web app with -c Release
+      - Stage explicit paths only; never edit generated files (bin/, obj/, Properties/*.Designer.cs)
