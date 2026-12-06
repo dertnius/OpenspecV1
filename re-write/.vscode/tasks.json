@@ -1,0 +1,47 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "process",
+      "command": "dotnet",
+      "windows": { "command": "C:\\Program Files\\dotnet\\dotnet.exe" },
+      "args": ["build", "${workspaceFolder}/ExpenseIt.Web.slnx", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run ExpenseIt.Web",
+      "type": "process",
+      "command": "dotnet",
+      "windows": { "command": "C:\\Program Files\\dotnet\\dotnet.exe" },
+      "args": ["run", "--project", "${workspaceFolder}/src/ExpenseIt.Web/ExpenseIt.Web.csproj", "--launch-profile", "https"],
+      "isBackground": true,
+      "problemMatcher": {
+        "base": "$msCompile",
+        "background": {
+          "activeBeginsPattern": "^\\s*Building",
+          "activeEndsPattern": "Now listening on|Application started"
+        }
+      }
+    },
+    {
+      "label": "watch ExpenseIt.Web",
+      "type": "process",
+      "command": "dotnet",
+      "windows": { "command": "C:\\Program Files\\dotnet\\dotnet.exe" },
+      "args": ["watch", "--project", "${workspaceFolder}/src/ExpenseIt.Web/ExpenseIt.Web.csproj", "--launch-profile", "https"],
+      "isBackground": true,
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test",
+      "type": "process",
+      "command": "dotnet",
+      "windows": { "command": "C:\\Program Files\\dotnet\\dotnet.exe" },
+      "args": ["test", "${workspaceFolder}/ExpenseIt.Web.slnx"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

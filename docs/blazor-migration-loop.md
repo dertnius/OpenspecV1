@@ -74,20 +74,20 @@ Stop the loop and report instead of guessing when:
 
 ## Capability order
 
-Done by the first three changes: `application-shell`, `employee-profile` (with the email and employee-number rules of
-`input-validation`), `employee-directory`.
+Done by the first three changes: `application-shell`, `employee-profile`, `input-validation` (all its scenarios; the
+dialog change still has to apply the number rule to the Cost column, which the "Rule usage" requirement names but no
+scenario tests), `employee-directory`.
 
 Remaining, in dependency order:
 
 | Order | Change | Capabilities | Notes |
 |---|---|---|---|
-| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile | Creates the Create Expense Report dialog and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Decides the web shortcut (Ctrl+Shift+C opens DevTools in Chrome and Edge) |
+| 4 | `migrate-expense-line-items-to-blazor-web` | `expense-line-items`, the dialog's read-only profile | Creates the Create Expense Report dialog and sets `MigrationStatus.CreateExpenseReportDialog` to true. Flips "Windows share one report", "Open the dialog from the button" and "Profile values carried into the dialog" to automated. Cost uses `NumberRule` without a length. Decides the web shortcut (Ctrl+Shift+C opens DevTools in Chrome and Edge) |
 | 5 | `migrate-expense-totals-to-blazor-web` | `expense-totals` | Keep the stale-total gap |
 | 6 | `migrate-expense-report-submission-to-blazor-web` | `expense-report-submission` | OK and Cancel. Cancel doesn't roll back (gap) |
-| 7 | `migrate-input-validation-to-blazor-web` | `input-validation` (remaining scenarios: Cost uses the number rule) | |
-| 8 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels |
-| 9 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. Needs a decision before the delta |
-| 10 | (decision) | `edit-box-control` | Unused. Ask whether to drop it (REMOVED delta) or port it |
+| 7 | `migrate-expense-chart-to-blazor-web` | `expense-chart` | Bars as plain HTML/CSS. MudBlazor charts only if they can show the same labels |
+| 8 | `migrate-ui-accessibility-to-blazor-web` | `ui-accessibility` | Browser access keys collide with Alt+F and others. Needs a decision before the delta |
+| 9 | (decision) | `edit-box-control` | Unused. Ask whether to drop it (REMOVED delta) or port it |
 
 ## Running it unattended
 

@@ -104,8 +104,8 @@ public sealed class ApplicationShellE2ETests(WebAppFixture app)
 
         // A disabled button gets no pointer events, so the tooltip listens on its wrapper.
         await page.Locator(".mud-tooltip-root", new() { Has = button }).HoverAsync();
-        // MudTooltip renders its popover without role="tooltip", so find it by its class.
-        var tooltip = page.Locator(".mud-tooltip");
+        // MudTooltip renders its popover without role="tooltip", so find the open one by its classes.
+        var tooltip = page.Locator(".mud-tooltip.mud-popover-open");
         await Expect(tooltip).ToBeVisibleAsync();
         await Expect(tooltip).ToHaveTextAsync("Not migrated yet");
 
