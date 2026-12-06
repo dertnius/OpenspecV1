@@ -7,16 +7,18 @@
 #
 # Usage:
 #   scripts/run-migration.sh <capability>                       run the iteration, then report
-#   scripts/run-migration.sh --report-only <json> [<capability>] print the cost comment for a result file, post nothing
+#   scripts/run-migration.sh --report-only <json> [<capability> [<branch> <base>]]
+#                                     print the cost comment and verdict for a result file, post nothing
 #
 # Run from the repo root. Needs claude, node, gh and git on the PATH.
 # MIGRATION_WIKI_URL overrides the wiki repository (for a test against a local copy).
+# MIGRATION_MAX_USD caps the spend of one run (default 15, about three times the first headless run).
 
 set -uo pipefail
 
 usage() {
   echo "Usage: $0 <capability>" >&2
-  echo "       $0 --report-only <result.json> [<capability>]" >&2
+  echo "       $0 --report-only <result.json> [<capability> [<branch> <base>]]" >&2
   exit 2
 }
 
@@ -44,7 +46,10 @@ DENIED=(
   "Bash(git push --force*)" "Bash(git push -f*)" "Bash(git push * --force*)" "Bash(git push * main*)"
   "Bash(git push origin main*)" "Bash(git -C * push --force*)" "Bash(git -C * push -f*)" "Bash(git reset --hard*)" "Bash(gh pr merge *)" "Bash(rm -rf *)"
   "Bash(find * -delete*)" "Bash(find * -exec*)"
+  # A headless run cannot get an answer; the skill treats an open question as a stop condition.
+  "AskUserQuestion"
 )
+MAX_USD="${MIGRATION_MAX_USD:-15}"
 
 # Print the "Run cost" comment for a claude -p JSON result. Args: <json> <capability> <exit code>.
 cost_comment() {
@@ -66,7 +71,7 @@ cost_comment() {
       "",
       "| Result | Cost (USD) | Input tokens | Output tokens | Cache read | Cache write | Turns | Duration |",
       "|---|---|---|---|---|---|---|---|",
-      `| ${ok ? "succeeded" : "**failed** (" + (r.subtype || "exit " + rc) + ")"} | $${(r.total_cost_usd ?? 0).toFixed(2)} | ${n(u.input_tokens)} | ${n(u.output_tokens)} | ${n(u.cache_read_input_tokens)} | ${n(u.cache_creation_input_tokens)} | ${r.num_turns ?? "?"} | ${dur} |`,
+      `| ${ok ? "succeeded" : "**failed** (" + (rc === "verdict" ? "verdict" : r.subtype || "exit " + rc) + ")"} | $${(r.total_cost_usd ?? 0).toFixed(2)} | ${n(u.input_tokens)} | ${n(u.output_tokens)} | ${n(u.cache_read_input_tokens)} | ${n(u.cache_creation_input_tokens)} | ${r.num_turns ?? "?"} | ${dur} |`,
     ].join("\n"));
     // List the calls the allowlist blocked, so the list can be fixed before the next run.
     const d = r.permission_denials || [];
@@ -78,6 +83,64 @@ cost_comment() {
     console.log(["", `<details><summary>${d.length} tool call(s) blocked by the allowlist in scripts/run-migration.sh</summary>`,
       "", ...lines, "", "</details>"].join("\n"));
   ' "$1" "$2" "$3"
+}
+
+# Judge the run independently of the agent's own report. Prints a markdown "Verdict" section; exits 1 on a failed
+# verdict. Args: <json> [<branch> <base>]. Without branch and base only the blocked-gate rule runs.
+# Rules (design.md of harden-headless-migration-run):
+#   1. the allowlist blocked a gate command;
+#   2. the branch changed a protected file (gates, harness, scripts, skill, loop doc, OpenSpec config, AGENTS.md);
+#   3. a change delta removes a requirement, or a MODIFIED requirement drops a scenario of the main spec.
+verdict() {
+  node -e '
+    const fs = require("fs"), { execFileSync } = require("child_process");
+    const [file, branch, base] = process.argv.slice(1);
+    const git = (...a) => execFileSync("git", a, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const problems = [];
+
+    let r = {};
+    try { r = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { problems.push(`no readable result in \`${file}\``); }
+    const gate = /check-stranded-prs|openspec validate|dotnet(\.exe)?"? (build|test)|git push|gh pr create/;
+    for (const d of r.permission_denials || []) {
+      const cmd = (d.tool_input && d.tool_input.command) || "";
+      const hit = cmd.match(gate);
+      if (hit) problems.push(`gate command blocked by the allowlist: \`${hit[0]}\` in \`${cmd.replace(/\s+/g, " ").replace(/`/g, String.fromCharCode(39)).slice(0, 100)}\``);
+    }
+
+    if (branch && base) {
+      let files = [];
+      try { files = git("diff", "--name-only", `${base}...${branch}`).split("\n").filter(Boolean); }
+      catch (e) { problems.push(`could not diff \`${base}...${branch}\``); }
+      const prot = [/^WPF\/ExpenseItDemo\.Tests\/SpecCoverageTests\.cs$/, /^re-write\/tests\/ExpenseIt\.Web\.Tests\/SpecCoverageTests\.cs$/,
+        /^re-write\/tests\/ExpenseIt\.Web\.Tests\/Harness\//, /^scripts\//, /^WPF\/\.claude\/skills\//,
+        /^docs\/blazor-migration-loop\.md$/, /^WPF\/openspec\/config\.yaml$/, /^AGENTS\.md$/];
+      for (const f of files) if (prot.some(p => p.test(f))) problems.push(`protected file changed: \`${f}\``);
+
+      const show = (ref, p) => { try { return git("show", `${ref}:${p}`); } catch (e) { return null; } };
+      const deltas = files.filter(f => /^WPF\/openspec\/changes\/(?!archive\/)[^/]+\/specs\/.+\/spec\.md$/.test(f));
+      for (const f of deltas) {
+        const text = show(branch, f);
+        if (text === null) continue;
+        if (/^## REMOVED Requirements/m.test(text)) problems.push(`delta removes a requirement: \`${f}\``);
+        // A MODIFIED requirement must keep every scenario heading the main spec has for it.
+        const cap = f.replace(/^WPF\/openspec\/changes\/[^/]+\/specs\//, "").replace(/\/spec\.md$/, "");
+        const main = show(base, `WPF/openspec/specs/${cap}/spec.md`) || "";
+        const mod = (text.split(/^## MODIFIED Requirements/m)[1] || "").split(/^## /m)[0];
+        for (const block of mod.split(/^### Requirement: /m).slice(1)) {
+          const name = block.split("\n")[0].trim();
+          const own = new Set([...block.matchAll(/^#### Scenario: (.+)$/gm)].map(m => m[1].trim()));
+          const mainBlock = (main.split(/^### Requirement: /m).find(b => b.split("\n")[0].trim() === name) || "").split(/^## /m)[0];
+          for (const m of mainBlock.matchAll(/^#### Scenario: (.+)$/gm))
+            if (!own.has(m[1].trim())) problems.push(`MODIFIED "${name}" drops scenario "${m[1].trim()}" in \`${f}\``);
+        }
+      }
+    }
+
+    if (!problems.length) { console.log("**Verdict: passed.** No gate was blocked" + (branch ? ", no protected file changed and no scenario was removed." : ".")); process.exit(0); }
+    console.log(["**Verdict: failed.** The run must not be treated as done; review these before merging:", "",
+      ...problems.map(p => "- " + p)].join("\n"));
+    process.exit(1);
+  ' "$@"
 }
 
 # One wiki table row for the run. Args: <json> <capability> <exit code> <pr link or "none">.
@@ -130,6 +193,8 @@ main() {
 if [ "${1:-}" = "--report-only" ]; then
   [ -n "${2:-}" ] && [ -f "$2" ] || usage
   cost_comment "$2" "${3:-<capability>}" 0
+  echo
+  if [ -n "${4:-}" ] && [ -n "${5:-}" ]; then verdict "$2" "$4" "$5"; else verdict "$2"; fi
   return 0
 fi
 
@@ -145,21 +210,60 @@ if [ -n "$(git -C "$REPO_ROOT" status --porcelain --untracked-files=no)" ]; then
   git -C "$REPO_ROOT" status --short --untracked-files=no >&2
   return 2
 fi
+# An untracked change folder (another session's work) is read by openspec validate and by both SpecCoverageTests.
+untracked=$(git -C "$REPO_ROOT" status --porcelain --untracked-files=all -- WPF/openspec/changes |
+  sed -n 's/^?? //p' | grep -v '^WPF/openspec/changes/archive/')
+if [ -n "$untracked" ]; then
+  echo "Untracked files in open change folders. Commit them on their own branch, or run from a clean worktree" >&2
+  echo "(git worktree add ../OpenspecV1-loop origin/blazor-rewrite):" >&2
+  echo "$untracked" >&2
+  return 2
+fi
 (cd "$REPO_ROOT" && bash scripts/check-stranded-prs.sh) || { echo "Pre-flight failed; not starting the run." >&2; return 2; }
+# A merged change that is not archived yet leaves its delta open, and the next delta would be written against it.
+unarchived=""
+for change in $(git -C "$REPO_ROOT" ls-tree -d --name-only origin/blazor-rewrite WPF/openspec/changes/ | sed 's#.*/##'); do
+  [ "$change" = archive ] && continue
+  merged=$(gh pr list --head "$change" --state merged --json number --jq 'length') ||
+    { echo "Pre-flight could not run: gh pr list failed." >&2; return 2; }
+  [ "$merged" != 0 ] && unarchived="$unarchived $change"
+done
+if [ -n "$unarchived" ]; then
+  echo "Merged but not archived on blazor-rewrite:$unarchived" >&2
+  echo "Archive them first (/openspec-archive-change <change>, oldest first), then rerun." >&2
+  return 2
+fi
 
 # --- run the iteration ------------------------------------------------------------------------------------------
 echo "Running $branch headless; the result goes to $result"
-(cd "$REPO_ROOT/WPF" && claude -p "/migrate-capability-to-blazor $cap" --output-format json \
-  --allowedTools "${ALLOWED[@]}" --disallowedTools "${DENIED[@]}" > "$result")
+# MSYS_NO_PATHCONV: Git Bash would otherwise turn the leading "/" of the slash command into a Windows path
+# (the first headless run received "C:/Program Files/Git/migrate-capability-to-blazor ...").
+(cd "$REPO_ROOT/WPF" && MSYS_NO_PATHCONV=1 claude -p "/migrate-capability-to-blazor $cap" --output-format json \
+  --max-budget-usd "$MAX_USD" --allowedTools "${ALLOWED[@]}" --disallowedTools "${DENIED[@]}" > "$result")
 rc=$?
 
 # --- report the cost, also for a failed run ---------------------------------------------------------------------
-comment=$(cost_comment "$result" "$cap" "$rc")
+pr=$(gh pr list --head "$branch" --state all --json number,url,baseRefName \
+  --jq '.[0] | "\(.number) \(.url) \(.baseRefName)"' 2>/dev/null)
+base=$(echo "$pr" | awk '{print $3}')
+[ -z "$base" ] || [ "$base" = null ] && base=blazor-rewrite
+git -C "$REPO_ROOT" fetch -q origin "$base" 2>/dev/null
+git -C "$REPO_ROOT" fetch -q origin "$branch" 2>/dev/null
+if git -C "$REPO_ROOT" rev-parse -q --verify "origin/$branch" >/dev/null; then
+  judged=$(cd "$REPO_ROOT" && verdict "$result" "origin/$branch" "origin/$base"); vrc=$?
+else
+  judged=$(cd "$REPO_ROOT" && verdict "$result"); vrc=$?
+fi
+# A run that exited cleanly but failed its verdict is reported as failed, on the PR and in the wiki row.
+shown=$rc
+[ "$rc" -eq 0 ] && [ "$vrc" -ne 0 ] && shown=verdict
+comment="$(cost_comment "$result" "$cap" "$shown")
+
+$judged"
 echo "$comment"
 
-pr=$(gh pr list --head "$branch" --state all --json number,url --jq '.[0] | "\(.number) \(.url)"' 2>/dev/null)
-if [ -n "$pr" ] && [ "$pr" != "null null" ]; then
-  number=${pr%% *}; url=${pr#* }
+if [ -n "$pr" ] && [ "${pr%% *}" != null ]; then
+  number=$(echo "$pr" | awk '{print $1}'); url=$(echo "$pr" | awk '{print $2}')
   gh pr comment "$number" --body "$comment" >/dev/null && echo "Posted the cost on PR #$number."
   link="[#$number]($url)"
 else
@@ -167,10 +271,11 @@ else
   link="none"
 fi
 
-update_wiki "$(cost_row "$result" "$cap" "$rc" "$link")" "$cap" && echo "Added the cost to the wiki page."
+update_wiki "$(cost_row "$result" "$cap" "$shown" "$link")" "$cap" && echo "Added the cost to the wiki page."
 
 ok=$(node -e 'try{const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(r.is_error?"no":"yes")}catch(e){console.log("no")}' "$result")
 [ "$rc" -eq 0 ] && [ "$ok" = yes ] || { echo "The run failed (exit $rc). A calling loop should stop here." >&2; return 1; }
+[ "$vrc" -eq 0 ] || { echo "The run's verdict failed (see above). A calling loop should stop here." >&2; return 1; }
 }
 
 main "$@"; exit $?

@@ -73,7 +73,20 @@ Stop the loop and report instead of guessing when:
 - A gate fails twice on the same step after a fix attempt.
 - The capability needs a decision that only a person can make: a new NuGet package, removing a capability
   (for example `edit-box-control`), fixing a known gap, or a behavior change the web doesn't force.
-- A delta would have to rename an existing scenario.
+- A delta would have to rename or drop an existing scenario, or remove a requirement. A MODIFIED requirement copies the
+  whole block from the main spec, every scenario included. Retiring a scenario that the migration makes obsolete is the
+  user's decision.
+- The work would edit a protected file:
+  - `WPF/ExpenseItDemo.Tests/SpecCoverageTests.cs` or `re-write/tests/ExpenseIt.Web.Tests/SpecCoverageTests.cs`;
+  - `re-write/tests/ExpenseIt.Web.Tests/Harness/`;
+  - `scripts/`;
+  - the skill;
+  - this doc;
+  - `WPF/openspec/config.yaml`;
+  - `AGENTS.md`.
+
+  A gate or harness fix is its own change.
+- A question only the user can answer. Headless runs can't ask: `AskUserQuestion` is denied.
 - A merged PR never reached `blazor-rewrite`, or the check could not run (`scripts/check-stranded-prs.sh`, step 1 of
   the skill, exit 1 or 2). Land a stranded PR first with a cherry-pick PR, as `land-employee-directory` and
   `prepare-remaining-blazor-migrations` did.
@@ -160,6 +173,23 @@ Each of these cost a retry in the first run. An unattended loop must handle them
 | Another session had uncommitted work in the same working tree; the agent's checkouts would carry it into the migration branch | The wrapper refuses to start when tracked files have uncommitted changes. Run it from a clean clone or `git worktree` |
 | bash reads a script while it runs it, and the agent checks out other branches during the run, which can swap `run-migration.sh` on disk | The wrapper's body is a function, called on its last line together with `exit` |
 
+### Lessons from the session and PR review (2026-12-06)
+
+These come from a review of every session, every PR and the headless run of change 4. They were fixed by
+`harden-headless-migration-run`.
+
+| Trap | Rule |
+|---|---|
+| Git Bash turned the prompt `/migrate-capability-to-blazor ...` into `C:/Program Files/Git/migrate-capability-to-blazor ...` | The wrapper calls `claude` with `MSYS_NO_PATHCONV=1` |
+| The run was reported `succeeded` although 12 calls were blocked, including gates | The wrapper judges the run itself (the **verdict**). A blocked gate command fails the run |
+| `openspec validate` rejected a MODIFIED requirement that dropped a scenario. The agent removed and re-added the requirement, and edited the web coverage gate to accept it | Stop conditions for removed scenarios and requirements and for protected files. The verdict fails a run that does either |
+| The agent's wiki commit failed: "Author identity unknown" (no global git identity, none in the clone) | The skill reads the repo's identity and sets it in the clone with `git -C <wiki> config` before committing |
+| An untracked change folder from another session was in the tree. `openspec validate` and both coverage gates read open change folders | The wrapper refuses to start on untracked files under `WPF/openspec/changes/`. Run from a dedicated worktree |
+| The overlay dialog put a second `.mud-select` with the same field in the DOM, and an older e2e test failed in strict mode | Scope locators: inside `.mud-dialog` for the dialog, outside it for the main screen |
+| A headless run can't get an answer to a question, and an unattended run had no spending limit | `AskUserQuestion` is denied, and a question is a stop condition. `--max-budget-usd` caps each run (`MIGRATION_MAX_USD`, default 15) |
+| Agents reached for `python` (exit 49 in 8 sessions) | No `python`, `py` or `jq` on this machine: use `node -e` or the dedicated tools |
+| The project rules lived only in the skill and this doc | `WPF/openspec/config.yaml` has `context` and per-artifact `rules`. `openspec instructions` passes them to every artifact writer |
+
 ## Running it unattended
 
 ### One iteration with the skill
@@ -173,31 +203,49 @@ from `WPF/`:
 
 ### The run plan: one headless run per capability
 
-The remaining five changes run headless, one at a time and in the order above, change 4 first. From the repo root:
+The remaining changes run headless, one at a time and in the order above. Run them from a dedicated worktree, so no
+other session's work is in the tree:
 
 ```bash
-scripts/run-migration.sh expense-line-items
-# after its PR is up: expense-totals, expense-report-submission, expense-chart, ui-accessibility
+git worktree add ../OpenspecV1-loop origin/blazor-rewrite
+cd ../OpenspecV1-loop
+scripts/run-migration.sh expense-totals
+# after its PR is up: expense-report-submission, expense-chart, ui-accessibility
 ```
+
+Archive each change right after its PR merges, before the next run starts. Otherwise the next delta is written against
+an open delta, and the wrapper refuses to start.
 
 The wrapper:
 
-1. Checks, before anything costs money: the working tree has no uncommitted changes to tracked files, and
-   `scripts/check-stranded-prs.sh` passes. Otherwise it exits 2 without starting `claude`.
-2. Runs `claude -p "/migrate-capability-to-blazor <cap>" --output-format json` from `WPF/`, writing the result to
-   `loop-run-<cap>.json` (git-ignored). Each run starts with a fresh context.
+1. Checks, before anything costs money:
+   - no tracked files have uncommitted changes, and no untracked files are under `WPF/openspec/changes/`;
+   - `scripts/check-stranded-prs.sh` passes;
+   - no change folder on `blazor-rewrite` belongs to a merged PR (merged but not archived).
+
+   Otherwise it exits 2 without starting `claude`.
+2. Runs `claude -p "/migrate-capability-to-blazor <cap>" --output-format json --max-budget-usd <usd>` from `WPF/`, with
+   `MSYS_NO_PATHCONV=1`, and writes the result to `loop-run-<cap>.json` (git-ignored). Each run starts with a fresh
+   context. The budget is `MIGRATION_MAX_USD`, default 15.
 3. Passes the permissions on the command line: `--allowedTools` for what the skill runs (`openspec`, `dotnet`, git
    checkout/add/commit/fetch, `git push -u origin migrate-*`, `gh pr create/list/view`, the pre-flight script, the wiki
    clone and push, read-only helpers such as `tail`, `sort` and `find`, and the file tools), and `--disallowedTools`
-   for force-push, pushes to `main`, `git reset --hard`, `gh pr merge`, `rm -rf` and `find -delete/-exec`. Nothing is
+   for force-push, pushes to `main`, `git reset --hard`, `gh pr merge`, `rm -rf`, `find -delete/-exec` and
+   `AskUserQuestion`. Nothing is
    written to `.claude/settings.json`. A blocked call is refused and the agent carries on without it, so the skill
    treats a blocked gate as a stop condition.
-4. After `claude` exits, posts a **"Run cost" comment** on the change's PR (cost in USD, input, output, cache read and
-   cache write tokens, turns, duration, succeeded or failed, and the tool calls the allowlist blocked) and adds the
-   cost to the "Run cost" table on the wiki page "Blazor-Migration". A failed run is reported too, and the script exits
-   non-zero so a calling loop stops.
+4. After `claude` exits, judges the run (the **verdict**), independent of what the agent reported. The run fails if:
+   - the allowlist blocked a gate command (`check-stranded-prs`, `openspec validate`, `dotnet build` or `test`,
+     `git push`, `gh pr create`);
+   - the branch changed a protected file (see "Stop conditions");
+   - the change's delta has `## REMOVED Requirements`, or a MODIFIED requirement drops a scenario of the main spec.
+5. Posts a **"Run cost" comment** on the change's PR: cost in USD, input, output, cache read and cache write tokens,
+   turns, duration, succeeded or failed, the verdict, and the tool calls the allowlist blocked. It also adds the cost to
+   the "Run cost" table on the wiki page "Blazor-Migration". A failed run or a failed verdict is reported too, and the
+   script exits non-zero so a calling loop stops. Nothing is reverted: the PR stays open for review.
 
-`scripts/run-migration.sh --report-only <result.json> <cap>` prints the comment for a result file without posting it.
+`scripts/run-migration.sh --report-only <result.json> <cap> [<branch> <base>]` prints the comment and the verdict for a
+result file without posting anything. With a branch and a base, the verdict also checks the files and deltas.
 
 Interactive alternative, for a single capability while watching: `/loop /migrate-capability-to-blazor next` in
 Claude Code from `WPF/`. Each turn runs one iteration (`next` picks the first capability in the order above without
