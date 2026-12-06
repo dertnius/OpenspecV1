@@ -52,13 +52,16 @@
 
 - [x] 6.1 Add `re-write/.vscode/` and `loop-run*.json` to the root `.gitignore`. Verify: `git status --short` no longer
   lists `re-write/.vscode/`.
+- [x] 6.2 Add `.gitattributes` with `*.sh text eol=lf`: with `core.autocrlf=true` a Windows checkout gave the scripts
+  CRLF line endings, which bash cannot run (found during apply). Verify: after a fresh checkout, `file scripts/*.sh`
+  reports no CRLF and `bash scripts/merge-stack.sh` prints its usage.
 
 ## 7. Gates and PR
 
 - [x] 7.1 Run the gates: `openspec validate prepare-remaining-blazor-migrations --strict`,
   `openspec validate --specs --strict`, the WPF build and tests, the web build and tests (Release). Verify: all green,
   counts unchanged from `blazor-rewrite`.
-- [ ] 7.2 Stage explicit paths, commit, push with `git push -u origin prepare-remaining-blazor-migrations`, and open the
+- [x] 7.2 Stage explicit paths, commit, push with `git push -u origin prepare-remaining-blazor-migrations`, and open the
   PR against `blazor-rewrite`. The body links the change folder and says that approving it approves D5. Verify: PR
   open with base `blazor-rewrite`.
 
