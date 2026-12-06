@@ -1,0 +1,79 @@
+@using ExpenseIt.Web.Data
+@using ExpenseIt.Web.Validation
+@inject ExpenseReport Report
+
+@* The report owner's profile (employee-profile spec). Each field keeps its own text and writes to the report only
+   when the text passes its rule, like a WPF binding with a validation rule. An invalid field shows a red outline only;
+   the message goes to assistive technology through aria-describedby (gap 7 in WPF/system.md, carried over). *@
+
+<MudGrid Spacing="2" Class="mb-2">
+    <MudItem xs="12" sm="6">
+        <MudTooltip Text="Enter email." RootClass="d-block">
+            <MudTextField T="string" Label="Email" Variant="Variant.Outlined" Immediate="true"
+                          Value="_email" ValueChanged="OnEmailChanged"
+                          Error="@(_emailError != null)"
+                          InputId="email" aria-describedby="@(_emailError != null ? "email-error" : null)" />
+        </MudTooltip>
+        <span id="email-error" hidden>@_emailError</span>
+    </MudItem>
+    <MudItem xs="12" sm="6">
+        <MudTooltip Text="Enter employee number." RootClass="d-block">
+            <MudTextField T="string" Label="Employee Number" Variant="Variant.Outlined" Immediate="true"
+                          Value="_employeeNumber" ValueChanged="OnEmployeeNumberChanged"
+                          Error="@(_employeeNumberError != null)"
+                          InputId="employee-number"
+                          aria-describedby="@(_employeeNumberError != null ? "employee-number-error" : null)" />
+        </MudTooltip>
+        <span id="employee-number-error" hidden>@_employeeNumberError</span>
+    </MudItem>
+    <MudItem xs="12" sm="6">
+        <MudTooltip Text="Choose cost center." RootClass="d-block">
+            <MudSelect T="string" Label="Cost Center" Variant="Variant.Outlined" InputId="cost-center"
+                       Value="Report.CostCenter" ValueChanged="OnCostCenterChanged"
+                       ToStringFunc="CostCenterName">
+                @foreach (var costCenter in SeedData.CostCenters)
+                {
+                    <MudSelectItem T="string" Value="costCenter.Number">@costCenter.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudTooltip>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private string _email = "";
+    private string? _emailError;
+    private string _employeeNumber = "";
+    private string? _employeeNumberError;
+
+    protected override void OnInitialized()
+    {
+        _email = Report.Alias;
+        _employeeNumber = Report.EmployeeNumber;
+    }
+
+    private void OnEmailChanged(string? value)
+    {
+        _email = value ?? "";
+        _emailError = EmailRule.Validate(_email);
+        if (_emailError == null)
+        {
+            Report.Alias = _email;
+        }
+    }
+
+    private void OnEmployeeNumberChanged(string? value)
+    {
+        _employeeNumber = value ?? "";
+        _employeeNumberError = NumberRule.EmployeeNumber.Validate(_employeeNumber);
+        if (_employeeNumberError == null)
+        {
+            Report.EmployeeNumber = _employeeNumber;
+        }
+    }
+
+    private void OnCostCenterChanged(string? number) => Report.CostCenter = number ?? "";
+
+    private static string CostCenterName(string? number) =>
+        SeedData.CostCenters.FirstOrDefault(c => c.Number == number)?.Name ?? number ?? "";
+}

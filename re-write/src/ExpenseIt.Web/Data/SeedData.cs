@@ -5,6 +5,15 @@ namespace ExpenseIt.Web.Data;
 /// <summary>The seed data of the WPF app's <c>App.xaml</c> resources, as C#.</summary>
 public static class SeedData
 {
+    /// <summary>The cost centers the Cost Center selector offers, in order.</summary>
+    public static IReadOnlyList<CostCenter> CostCenters { get; } =
+    [
+        new("4032", "Sales"),
+        new("4034", "Marketing"),
+        new("5061", "Human Resources"),
+        new("5062", "Research and Development"),
+    ];
+
     /// <summary>A new report with the seed profile and the five seed line items.</summary>
     public static ExpenseReport CreateReport()
     {
