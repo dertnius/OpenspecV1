@@ -16,8 +16,8 @@ The WPF counterpart is `WPF/ExpenseItDemo.Tests/scenario-coverage.md`, where web
 | application-shell | Open the web app | automated: e2e | |
 | application-shell | Windows share one report | wpf-only | Needs the Create Expense Report dialog, which is not migrated yet. |
 | application-shell | Data is not persisted | wpf-only | Desktop restart. The web app is covered by "Reloading the page restores the seed data". |
-| application-shell | Reloading the page restores the seed data | manual | No migrated screen shows report data yet. Automated by migrate-employee-profile-to-blazor-web. |
-| application-shell | Browser tabs have separate reports | manual | No migrated screen shows report data yet. Automated by migrate-employee-profile-to-blazor-web. |
+| application-shell | Reloading the page restores the seed data | automated: e2e | |
+| application-shell | Browser tabs have separate reports | automated: e2e | |
 | application-shell | Open the File menu | wpf-only | Desktop File menu with Exit. The web app is covered by "Open the File menu in the web app". |
 | application-shell | Open the File menu in the web app | automated: e2e | |
 | application-shell | Open the Help menu | automated: e2e | |
@@ -27,3 +27,22 @@ The WPF counterpart is `WPF/ExpenseItDemo.Tests/scenario-coverage.md`, where web
 | application-shell | Exit the application | wpf-only | The web app has no Exit (see "No Exit in the web app"). |
 | application-shell | No Exit in the web app | automated: e2e | |
 | application-shell | Show the About box | automated: e2e | |
+| employee-profile | Initial profile values | automated: e2e | |
+| employee-profile | Valid email updates the report | automated: unit | |
+| employee-profile | Invalid email is not committed | automated: unit | |
+| employee-profile | Five-digit number accepted | automated: unit | |
+| employee-profile | Wrong length rejected | automated: unit | |
+| employee-profile | Choose a cost center | automated: unit | |
+| employee-profile | Hover over an invalid email | automated: e2e | |
+| employee-profile | Profile values carried into the dialog | wpf-only | The Create Expense Report dialog is not migrated yet. |
+| input-validation | Single valid address | automated: unit | |
+| input-validation | Address list | automated: unit | |
+| input-validation | Surrounding text is accepted | automated: unit | |
+| input-validation | Invalid address | automated: unit | |
+| input-validation | Integer accepted | automated: unit | |
+| input-validation | Negative integer accepted | automated: unit | |
+| input-validation | Non-number rejected | automated: unit | |
+| input-validation | Wrong length | automated: unit | |
+| input-validation | Sign counts toward the length | automated: unit | |
+| input-validation | Correct length | automated: unit | |
+| input-validation | Employee number uses fixed length | automated: e2e | |
